@@ -33,12 +33,20 @@ Put `splits.csv` + the crop folders in one folder, then:
 ```
 Output `feats/feats_000.npz ...` -> copy to `data/features/video/`. Train rows also get a compression-augmented copy.
 
-## 4. Train, calibrate, evaluate (CPU is fine)
+## 4. Train, calibrate, evaluate (CPU is fine) — every run adds a NEW model version
+Models are versioned like the image heads: `video_head_v1`, `v2`, ... Training never overwrites an old one, and
+all versions show up in the Video tab's model picker.
 ```
-!python prototype/train_video.py            # writes weights/video_head.npz + .json, results/video_train.json
-!python prototype/eval_video.py --seen ffpp --unseen celebdf    # table -> results/video_results.json
+# v1: face-swap videos only; AI-generated video deliberately held out (honest "unseen" test)
+!python prototype/train_video.py --train-datasets ffpp --holdout aivideo --description "face-swap only"
+# v2: same recipe + new data; v1 stays untouched
+!python prototype/train_video.py --train-datasets ffpp,aivideo --parent video_head_v1 --description "+ AI-generated video"
+!python prototype/eval_video.py      # every version x every dataset, marked [seen]/[unseen] -> results/video_results.json
 ```
-Paste the printed table into `PROJECT_ROADMAP.md` section 9.
+Paste the printed table into `PROJECT_ROADMAP.md` section 9. Push the new `video_head_v<N>.*` files; never delete old ones.
+
+**AI-generated video data (Sora / Veo / Gemini clips):** dataset name `aivideo` in `splits.csv`. There is often no
+face to crop, so make its crops with `python prototype/video_frames.py clip.mp4 --whole-frame`.
 
 ## 5. Push (only the small files)
 ```

@@ -185,6 +185,8 @@ def main():
     ap.add_argument("--fps", type=float, default=2.0, help="frames sampled per second")
     ap.add_argument("--max-frames", type=int, default=30)
     ap.add_argument("--detector", choices=["yunet", "mtcnn"], default="yunet")
+    ap.add_argument("--whole-frame", action="store_true",
+                    help="skip face detection; centre-square whole frames (for fully AI-generated video: Sora/Veo/Gemini)")
     a = ap.parse_args()
 
     out = Path(a.out) if a.out else Path("crops") / Path(a.video).stem
@@ -192,7 +194,8 @@ def main():
     info = video_info(a.video)
     print(f"{a.video}: {info['width']}x{info['height']}, {info['fps']:.1f} fps, "
           f"{info['duration']:.1f}s, {info['frames']} frames")
-    faces = extract_faces(a.video, a.fps, a.max_frames, a.detector)
+    faces = (extract_frames(a.video, a.fps, a.max_frames) if a.whole_frame
+             else extract_faces(a.video, a.fps, a.max_frames, a.detector))
     for f in faces:
         f.image.save(out / f"t{f.time:07.2f}_f{f.frame_index:06d}.jpg", quality=95)
     print(f"{len(faces)} face crops saved to {out}")

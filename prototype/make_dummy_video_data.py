@@ -5,12 +5,14 @@
 Creates (everything is gitignored; nothing here is real data or a real result):
   prototype/test_videos/demo/*.mp4        short clips built from the face images in test_images
                                           (slow zoom, so they behave like video); one clip has no face
-  data/dummy_video/splits.csv             fake dataset table: ffpp (train/val/test) + celebdf (test),
+  data/dummy_video/splits.csv             fake dataset table: ffpp (train/val/test) + celebdf (test) + aivideo (train/val/test),
                                           columns video_id, source_id, dataset, label, split, crop_dir
   data/features/video/feats_000.npz       fake CLIP features for those crops (random, with a weak
                                           real/fake signal) -> lets train_video.py and eval_video.py run
-Then:  python prototype/train_video.py --name _dummy_head && python prototype/eval_video.py --video-head _dummy_head
-(delete weights/_dummy_head.* and results/video_*.json afterwards; the numbers mean nothing).
+Then rehearse the versioning (the numbers mean nothing; delete weights/video_head_v*.* and results/video_*.json after):
+  python prototype/train_video.py --train-datasets ffpp --holdout aivideo --description "face-swap only"
+  python prototype/train_video.py --train-datasets ffpp,aivideo --parent video_head_v1 --description "+ AI-generated video"
+  python prototype/eval_video.py
 """
 import glob
 import sys
@@ -85,9 +87,11 @@ def make_features():
     rng = np.random.default_rng(0)
     D = 768
     direction = rng.normal(size=D); direction /= np.linalg.norm(direction)
+    other = rng.normal(size=D); other -= other @ direction * direction; other /= np.linalg.norm(other)
+    ai_direction = 0.5 * direction + 0.866 * other      # AI-generated video: related but different signal
     rows, X, splits = [], [], []
 
-    def add(ds, split, n_src, strength):
+    def add(ds, split, n_src, strength, dirn=None):
         for s in range(n_src):
             src = f"{ds}_{split}_src{s}"
             for lab, vid in ((0, f"{src}_real"), (1, f"{src}_fake")):
@@ -96,13 +100,15 @@ def make_features():
                 for t in range(12):
                     for var in (("clean", "aug") if split == "train" else ("clean",)):
                         sig = lab * strength * (1.0 if rng.random() < 0.7 else 0.0) * 4
-                        X.append(rng.normal(size=D) + sig * direction)
+                        X.append(rng.normal(size=D) + sig * (direction if dirn is None else dirn))
                         rows.append(dict(video_id=vid, source_id=src, dataset=ds, label=lab, split=split,
                                          variant=var, time=t * 0.5))
 
     for sp, n in (("train", 30), ("val", 10), ("test", 10)):
         add("ffpp", sp, n, 1.0)
     add("celebdf", "test", 15, 0.6)
+    for sp, n in (("train", 20), ("val", 8), ("test", 8)):
+        add("aivideo", sp, n, 1.0, ai_direction)         # stand-in for Sora/Veo/Gemini videos (whole-frame crops)
     d = ROOT / "data" / "dummy_video"; d.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(splits).to_csv(d / "splits.csv", index=False)
     f = ROOT / "data" / "features" / "video"; f.mkdir(parents=True, exist_ok=True)
