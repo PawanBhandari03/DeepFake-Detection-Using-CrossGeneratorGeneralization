@@ -19,6 +19,11 @@ from forensics import (SUPPORTED_TYPES, ImageLoadError, ela_image, load_image,  
 from imagetype import notices as image_notes  # noqa: E402
 from trust import explain, heatmap_overlay, peak_threshold, trust_score, verdict  # noqa: E402
 
+try:                                   # Phase 2 video tab; the image app keeps working if it cannot load
+    from video_ui import page_video  # noqa: E402
+except Exception:                      # pragma: no cover
+    page_video = None
+
 HERE = Path(__file__).parent
 RESULTS_FILE = HERE / "results" / "crossgen_results.json"
 TEST_IMAGES = HERE / "test_images"
@@ -407,6 +412,7 @@ The **Cross-Generator Test** page measures how well this works, generator by gen
 
 pg = st.navigation([
     st.Page(page_check, title="Check an image", icon="🔍", default=True),
+    *([st.Page(page_video, title="Check a video", icon="🎬")] if page_video else []),
     st.Page(page_crossgen, title="Cross-Generator Test", icon="🧪"),
     st.Page(page_how, title="How it works", icon="ℹ️"),
 ], position="top")
