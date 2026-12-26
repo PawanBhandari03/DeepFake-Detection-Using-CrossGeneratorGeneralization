@@ -14,3 +14,4 @@ matplotlib>=3.8       # colour maps for heatmaps and spectrum images
 scikit-learn>=1.4     # logistic regression, AUC and accuracy metrics
 pandas>=2.0           # tables on the Cross-Generator Test page
 pyarrow>=15.0         # reads the dataset files (parquet) in experiment.py
+opencv-python-headless>=4.9 # video reading + YuNet face detector (video tab)
