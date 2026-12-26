@@ -21,6 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from video_detector import SUSPICIOUS, VideoResult, analyze_video, demo_result, suspicious_spans  # noqa: E402
+from video_models import BASELINE_KEY, choices, list_video_models, latest_key  # noqa: E402
 
 HERE = Path(__file__).parent
 SAMPLES = HERE / "test_videos" / "demo"
@@ -91,6 +92,26 @@ def show_result(r: VideoResult, demo: bool) -> None:
                      hide_index=True, width="stretch")
 
 
+def model_picker(demo: bool) -> str:
+    """Sidebar choice of video model. Every trained version stays selectable; newest is the default."""
+    opts = choices()
+    keys = list(opts)
+    key = st.sidebar.selectbox("Video model", keys, index=keys.index(latest_key()), format_func=opts.get,
+                               disabled=demo, help="Each training run adds a new version; older ones stay available.")
+    info = {m.key: m for m in list_video_models()}.get(key)
+    if info:
+        st.sidebar.caption(f"Trained on: {info.trained_on}")
+        if info.meta.get("parent"):
+            st.sidebar.caption(f"Update of: {info.meta['parent']}")
+        if info.description:
+            st.sidebar.caption(info.description)
+    elif key == BASELINE_KEY:
+        st.sidebar.caption("The image model from Phase 1 applied to face crops; never trained on video.")
+    if demo:
+        st.sidebar.caption("Model choice is ignored in demo mode.")
+    return key
+
+
 def page_video() -> None:
     st.title("🎬 Check a video")
     st.write("Upload a video of a person. We find the face in a few moments per second, score each one, "
@@ -103,6 +124,7 @@ def page_video() -> None:
     elif demo:
         st.sidebar.caption("Demo mode is ON: results are random.")
 
+    head_key = model_picker(demo)
     up = st.file_uploader("Video file", type=TYPES, help=f"Up to {MAX_MB} MB. 10–60 seconds works best.")
     samples = sorted(SAMPLES.glob("*.mp4")) if SAMPLES.exists() else []
     pick = None
@@ -129,7 +151,8 @@ def page_video() -> None:
         bar = st.progress(0.0, text="Starting...")
         try:
             fn = demo_result if demo else analyze_video
-            res = fn(path, progress=lambda f, t: bar.progress(min(f, 1.0), text=t))
+            kw = {} if demo else {"head_key": head_key}
+            res = fn(path, progress=lambda f, t: bar.progress(min(f, 1.0), text=t), **kw)
             st.session_state["video_result"] = (res, demo)
         except Exception as e:
             st.session_state.pop("video_result", None)

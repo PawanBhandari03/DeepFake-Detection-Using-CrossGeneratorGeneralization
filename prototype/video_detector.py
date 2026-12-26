@@ -163,9 +163,11 @@ def _get_detector():
         from detector import Detector       # imports torch + open_clip; first call downloads CLIP weights
         _DETECTOR = Detector("cuda" if _cuda() else "cpu")
         from detector import load_our_head
-        vh = load_our_head("video_head", "video")      # written by train_video.py, if it exists
-        if vh is not None:
-            _DETECTOR.heads["video"] = vh
+        from video_models import list_video_models
+        for m in list_video_models():                   # every version written by train_video.py stays available
+            vh = load_our_head(m.key, m.key)
+            if vh is not None:
+                _DETECTOR.heads[m.key] = vh
     return _DETECTOR
 
 
@@ -175,7 +177,9 @@ def _cuda() -> bool:
 
 
 def default_head_key(det) -> str:
-    return "video" if "video" in det.heads else "ours_v3"
+    from video_models import latest_key
+    k = latest_key()
+    return k if k in det.heads else "ours_v3"
 
 
 def score_crops(det, head_key: str, crops: list[Image.Image]) -> tuple[np.ndarray, np.ndarray]:
