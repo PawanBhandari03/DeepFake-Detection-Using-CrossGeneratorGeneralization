@@ -168,7 +168,7 @@ def _heatmaps(det, head_key: str, frames, idx: list[int]) -> list[tuple]:
     return out
 
 
-def analyze_video(path: str, head_key: str | None = None, agg: str = DEFAULT_AGG,
+def analyze_video(path: str, head_key: str | None = None, agg: str | None = None,
                   fps: float = 2.0, max_frames: int = 30, detector_name: str = "yunet",
                   progress=None) -> VideoResult:
     """Analyse one video file. `progress(fraction, text)` is called while working (for the app)."""
@@ -195,6 +195,7 @@ def analyze_video(path: str, head_key: str | None = None, agg: str = DEFAULT_AGG
     p, _ = score_crops(det, head_key, [f.image for f in frames])
     times = [f.time for f in frames]
 
+    agg = agg or head.info.get("aggregation", DEFAULT_AGG)     # video head stores the mode chosen on val
     p_video = aggregate(p, agg)
     score = trust_score(p_video)
     v = verdict(score, head.bands)
