@@ -26,6 +26,7 @@ from PIL import Image
 
 YUNET_PATH = Path(__file__).parent / "weights" / "face_detection_yunet_2023mar.onnx"
 CROP_SIZE = 224          # CLIP input size
+HI_SIZE = 448            # larger copy of each crop, used only for heatmaps
 MARGIN = 0.30            # extra context around the face box (fraction of box size)
 MIN_FACE = 48            # ignore faces smaller than this many pixels (width)
 DET_MAX_SIDE = 640       # frames are shrunk to this before detection (speed)
@@ -35,9 +36,10 @@ DET_MAX_SIDE = 640       # frames are shrunk to this before detection (speed)
 class FaceCrop:
     time: float          # second in the video
     frame_index: int
-    image: Image.Image   # RGB, CROP_SIZE x CROP_SIZE
+    image: Image.Image   # RGB, CROP_SIZE x CROP_SIZE (this is what gets scored)
     box: tuple[int, int, int, int]   # x, y, w, h in the original frame
     score: float         # detector confidence
+    image_hi: Image.Image | None = None   # RGB, HI_SIZE x HI_SIZE (for heatmaps)
 
 
 class _YuNet:
@@ -100,6 +102,18 @@ def _crop(bgr: np.ndarray, box, margin: float = MARGIN, size: int = CROP_SIZE) -
     return Image.fromarray(cv2.cvtColor(patch, cv2.COLOR_BGR2RGB))
 
 
+def _sample_indices(info: dict, fps: float, max_frames: int) -> tuple[list[int], float]:
+    native = info["fps"] or 25.0
+    total = info["frames"]
+    if total <= 0:
+        raise ValueError("Video has no readable frames")
+    step = max(1, int(round(native / fps)))
+    idxs = list(range(0, total, step))
+    if len(idxs) > max_frames:                       # long video: spread the cap over its length
+        idxs = [idxs[int(i)] for i in np.linspace(0, len(idxs) - 1, max_frames)]
+    return idxs, native
+
+
 def video_info(path: str) -> dict:
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
@@ -120,17 +134,7 @@ def extract_faces(path: str, fps: float = 2.0, max_frames: int = 30,
     """Sample `fps` frames per second (at most `max_frames`, spread over the whole
     video) and return the largest-face crop of each frame that has a face.
     `progress(done, total)` is called after each sampled frame if given."""
-    info = video_info(path)
-    native = info["fps"] or 25.0
-    total = info["frames"]
-    if total <= 0:
-        raise ValueError("Video has no readable frames")
-
-    # which frame indices to look at: evenly spaced, `fps` per second, capped
-    step = max(1, int(round(native / fps)))
-    idxs = list(range(0, total, step))
-    if len(idxs) > max_frames:                       # long video: spread the cap over its length
-        idxs = [idxs[int(i)] for i in np.linspace(0, len(idxs) - 1, max_frames)]
+    idxs, native = _sample_indices(video_info(path), fps, max_frames)
 
     det = _make_detector(detector)
     cap = cv2.VideoCapture(str(path))
@@ -144,9 +148,32 @@ def extract_faces(path: str, fps: float = 2.0, max_frames: int = 30,
                 box, score = res
                 out.append(FaceCrop(time=idx / native, frame_index=idx,
                                     image=_crop(frame, box),
+                                    image_hi=_crop(frame, box, size=HI_SIZE),
                                     box=tuple(int(v) for v in box), score=score))
         if progress:
             progress(n + 1, len(idxs))
+    cap.release()
+    return out
+
+
+def extract_frames(path: str, fps: float = 2.0, max_frames: int = 30) -> list[FaceCrop]:
+    """Whole-frame fallback for videos with no face (e.g. fully AI-generated scenes).
+    Each frame is centre-cropped to a square and resized; `box` is the whole frame."""
+    idxs, native = _sample_indices(video_info(path), fps, max_frames)
+    cap = cv2.VideoCapture(str(path))
+    out: list[FaceCrop] = []
+    for idx in idxs:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+        ok, frame = cap.read()
+        if not ok:
+            continue
+        h, w = frame.shape[:2]
+        side = min(h, w)
+        x, y = (w - side) // 2, (h - side) // 2
+        sq = frame[y:y + side, x:x + side]
+        rgb = lambda n: Image.fromarray(cv2.cvtColor(cv2.resize(sq, (n, n), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB))
+        out.append(FaceCrop(time=idx / native, frame_index=idx, image=rgb(CROP_SIZE),
+                            image_hi=rgb(HI_SIZE), box=(0, 0, w, h), score=0.0))
     cap.release()
     return out
 
