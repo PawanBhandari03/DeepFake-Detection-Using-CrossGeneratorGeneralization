@@ -9,7 +9,14 @@ What it does (all choices are made on the VALIDATION split, never on test):
   3. Platt scaling (a, b) fitted on val frame logits  ->  calibrated frame probability.
   4. Aggregation (mean / max / top20) chosen by video-level val AUC.
   5. Verdict bands (P_REAL, P_AI) chosen on val video probabilities, same targets as calibrate_v3.py.
-Writes prototype/weights/video_head.npz + .json (same format as the image heads) and results/video_train.json.
+Writes prototype/weights/video_head_v<N>.npz + .json (same format as the image heads) and results/video_train_v<N>.json.
+N is the next free version number: an old model is NEVER overwritten, so every version stays in the app's picker.
+
+Examples:
+    python prototype/train_video.py --train-datasets ffpp                       # v1: face-swap videos
+    python prototype/train_video.py --train-datasets ffpp,aivideo --parent video_head_v1 \
+        --description "v1 + AI-generated videos (Sora/Veo/Gemini)"              # v2: new data, v1 stays
+    python prototype/train_video.py --train-datasets ffpp --holdout aivideo     # proof model: aivideo never seen
 Videos are never split across train/val/test, and `source_id` groups a real video with the fakes made from it
 (split by source in splits.csv) - this script just checks that no video or source crosses splits.
 """
@@ -19,12 +26,16 @@ import argparse
 import glob
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
+
+sys.path.insert(0, str(Path(__file__).parent))
+from video_models import next_version  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WEIGHTS = Path(__file__).parent / "weights"
@@ -85,17 +96,25 @@ def fit(X, y, C):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--features", default=str(ROOT / "data" / "features" / "video"))
-    ap.add_argument("--train-dataset", default="ffpp", help="dataset name (column `dataset`) used for train/val")
-    ap.add_argument("--name", default="video_head")
+    ap.add_argument("--train-datasets", default="ffpp",
+                    help="comma list of dataset names (column `dataset`) used for train/val, e.g. ffpp,aivideo")
+    ap.add_argument("--holdout", default="", help="comma list of datasets deliberately kept out (recorded as 'unseen')")
+    ap.add_argument("--parent", default="", help="earlier model this one updates, e.g. video_head_v1 (recorded only)")
+    ap.add_argument("--description", default="", help="one line: what is new in this version")
+    ap.add_argument("--name", default="", help="override the file stem (default video_head_v<next>); refuses to overwrite")
     a = ap.parse_args()
 
     X, df = load_feats(Path(a.features))
     check_no_leakage(df)
-    ds = df.dataset == a.train_dataset
+    datasets = [d.strip() for d in a.train_datasets.split(",") if d.strip()]
+    holdout = [d.strip() for d in a.holdout.split(",") if d.strip()]
+    if set(datasets) & set(holdout):
+        sys.exit("a dataset cannot be both trained on and held out")
+    ds = df.dataset.isin(datasets)
     tr = (ds & (df.split == "train")).to_numpy()
     va = (ds & (df.split == "val") & (df.variant == "clean")).to_numpy()
     if tr.sum() == 0 or va.sum() == 0:
-        sys.exit("no train or val rows for dataset " + a.train_dataset)
+        sys.exit("no train or val rows for datasets " + a.train_datasets)
     print(f"train {tr.sum()} crops ({df[tr].video_id.nunique()} videos) | val {va.sum()} crops ({df[va].video_id.nunique()} videos)")
 
     best = None
@@ -123,21 +142,30 @@ def main():
           f"-> Trust >= {round(100 * (1 - p_real))} authentic, <= {round(100 * (1 - p_ai))} manipulated")
 
     WEIGHTS.mkdir(exist_ok=True); RESULTS.mkdir(exist_ok=True)
-    np.savez(WEIGHTS / f"{a.name}.npz", w=w, b=np.float32(b),
+    version = next_version()
+    stem = a.name or f"video_head_v{version}"
+    if (WEIGHTS / f"{stem}.npz").exists():
+        sys.exit(f"{stem}.npz already exists - old models are never overwritten")
+    trained_on = ", ".join(datasets) + " (clean + compression-augmented); Platt + bands fitted on their val split"
+    if holdout:
+        trained_on += "; never seen: " + ", ".join(holdout)
+    np.savez(WEIGHTS / f"{stem}.npz", w=w, b=np.float32(b),
              freq_mean=np.zeros(64, np.float32), freq_std=np.ones(64, np.float32))
-    (WEIGHTS / f"{a.name}.json").write_text(json.dumps({
-        "name": "Video head (CLIP + logistic regression on face crops)",
-        "trained_on": f"{a.train_dataset} face crops, clean + compression-augmented; Platt + bands fitted on its val split",
+    (WEIGHTS / f"{stem}.json").write_text(json.dumps({
+        "name": f"Video model v{version}" + (f" - {a.description}" if a.description else ""),
+        "description": a.description or "CLIP + logistic regression on face/frame crops",
+        "trained_on": trained_on, "version": version, "parent": a.parent or None,
+        "train_datasets": datasets, "held_out": holdout, "created": date.today().isoformat(),
         "normalize_features": True, "use_frequency": False, "jpeg_quality": 95, "regularization_C": C,
         "aggregation": mode,
         "calibration": {"a": pa, "b": pb, "p_real": p_real, "p_ai": p_ai},
     }, indent=1), encoding="utf-8")
-    (RESULTS / "video_train.json").write_text(json.dumps({
-        "train_dataset": a.train_dataset, "C": C, "aggregation": mode,
-        "val_video_auc": aucs, "platt": [pa, pb], "p_real": p_real, "p_ai": p_ai,
+    (RESULTS / f"video_train_v{version}.json").write_text(json.dumps({
+        "stem": stem, "train_datasets": datasets, "held_out": holdout, "parent": a.parent or None, "C": C,
+        "aggregation": mode, "val_video_auc": aucs, "platt": [pa, pb], "p_real": p_real, "p_ai": p_ai,
         "n_train_videos": int(df[tr].video_id.nunique()), "n_val_videos": int(dv.video_id.nunique()),
     }, indent=1), encoding="utf-8")
-    print("saved", WEIGHTS / f"{a.name}.npz")
+    print("saved", WEIGHTS / f"{stem}.npz", f"(version {version}; older versions untouched)")
 
 
 if __name__ == "__main__":
