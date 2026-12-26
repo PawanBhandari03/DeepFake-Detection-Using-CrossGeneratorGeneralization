@@ -119,6 +119,38 @@ def fake_result(seconds: float = 20.0, fps: float = 2.0, seed: int = 0) -> Video
                        ["Dummy result for UI development."], "faces", len(times), len(times), "dummy")
 
 
+def demo_result(path: str, fps: float = 2.0, max_frames: int = 30, progress=None) -> VideoResult:
+    """DEMO MODE: real frame sampling and face detection, but RANDOM scores (no model).
+    Lets the whole Video tab be tried without PyTorch/CLIP. Scores are NOT a detection result."""
+    from trust import heatmap_overlay, trust_score, verdict
+    say = progress or (lambda f, t: None)
+    say(0.1, "Finding faces (demo mode)...")
+    frames = extract_faces(path, fps=fps, max_frames=max_frames)
+    mode = "faces"
+    if not frames:
+        frames = extract_frames(path, fps=fps, max_frames=max_frames)
+        mode = "whole-frame"
+    if not frames:
+        raise ValueError("Could not read any frame from this video.")
+    rng = np.random.default_rng(abs(hash((len(frames), round(frames[-1].time, 1)))) % (2**32))
+    t = np.array([f.time for f in frames])
+    p = np.clip(0.22 + 0.55 * (np.sin(t / max(t.max(), 1) * 6) > 0.5) + rng.normal(0, 0.07, len(t)), 0.01, 0.99)
+    pv = aggregate(p)
+    score = trust_score(pv)
+    v = verdict(score)
+    top = []
+    for i in np.argsort(p)[::-1][:N_TOP]:
+        f = frames[int(i)]
+        big = f.image_hi or f.image.resize((448, 448))
+        grid = np.clip(p[int(i)] + rng.normal(0, 0.15, (3, 3)), 0, 1)
+        top.append((f.time, f.image, heatmap_overlay(big, grid)))
+    say(1.0, "Done")
+    notes = ["DEMO MODE: the scores below are random numbers, not a detection result. Frame sampling and face "
+             "detection are real; the AI model is not running."] + _notes(pv, p, list(t), mode, len(frames), DEFAULT_AGG)
+    return VideoResult(score, pv, v.label, v.colour, [float(x) for x in t], [round(float(x), 4) for x in p],
+                       top, notes, mode, len(frames), len(frames), "demo (random)")
+
+
 # ----------------------------------------------------------------------------
 # Real analysis
 # ----------------------------------------------------------------------------
