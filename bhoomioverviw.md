@@ -82,6 +82,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 
 | Date | What I did | Branch / commit |
 |---|---|---|
+| 2026-12-28 | 🤝 Pulled Rahul's `rahul-video` work (frame extraction, detector, training and eval scripts, Video tab, plans) and merged it into `bhoomi` | `bhoomi` |
 | 2026-12-28 | 🌱 Cloned and pulled the project, created my own `bhoomi` branch, and started this overview | `bhoomi` |
 
 <!-- Add new rows at the top of the table, newest first. -->
