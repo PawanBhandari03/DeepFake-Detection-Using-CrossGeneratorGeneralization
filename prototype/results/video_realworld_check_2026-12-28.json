@@ -1,0 +1,98 @@
+{
+ "date": "2026-12-28",
+ "model": "Phase 1 image model v3 (ours_v3), no video training; trust >= 65 counted as Authentic (provisional band)",
+ "note": "Tiny sanity check: 3 REAL phone clips (WhatsApp-compressed), no faces. Not a benchmark; do not tune on it.",
+ "results": [
+  {
+   "file": "WhatsApp Video 2026-12-28 at 7.59.42 AM.mp4",
+   "scene": "street with parked cars",
+   "true_label": "real",
+   "faces": false,
+   "mode": "whole-frame",
+   "n_frames": 12,
+   "median_p": 0.045,
+   "video_p": {
+    "mean": 0.042,
+    "max": 0.08,
+    "top20": 0.073
+   },
+   "trust_top20": 93,
+   "correct": true,
+   "frame_p_fake": [
+    0.0,
+    0.01,
+    0.02,
+    0.03,
+    0.08,
+    0.01,
+    0.06,
+    0.04,
+    0.06,
+    0.07,
+    0.05,
+    0.07
+   ]
+  },
+  {
+   "file": "WhatsApp Video 2026-12-28 at 7.59.43 AM.mp4",
+   "scene": "road, person walking",
+   "true_label": "real",
+   "faces": false,
+   "mode": "whole-frame",
+   "n_frames": 9,
+   "median_p": 0.04,
+   "video_p": {
+    "mean": 0.047,
+    "max": 0.14,
+    "top20": 0.1
+   },
+   "trust_top20": 90,
+   "correct": true,
+   "frame_p_fake": [
+    0.06,
+    0.04,
+    0.03,
+    0.01,
+    0.04,
+    0.03,
+    0.14,
+    0.04,
+    0.03
+   ]
+  },
+  {
+   "file": "WhatsApp Video 2026-12-28 at 7.59.46 AM.mp4",
+   "scene": "flowering tree close-up (blurry frames)",
+   "true_label": "real",
+   "faces": false,
+   "mode": "whole-frame",
+   "n_frames": 16,
+   "median_p": 0.045,
+   "video_p": {
+    "mean": 0.249,
+    "max": 0.93,
+    "top20": 0.845
+   },
+   "trust_top20": 15,
+   "correct": false,
+   "frame_p_fake": [
+    0.01,
+    0.09,
+    0.91,
+    0.93,
+    0.01,
+    0.02,
+    0.02,
+    0.01,
+    0.01,
+    0.01,
+    0.04,
+    0.05,
+    0.1,
+    0.62,
+    0.92,
+    0.23
+   ]
+  }
+ ]
+}

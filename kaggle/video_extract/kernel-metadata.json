@@ -1,0 +1,13 @@
+{
+  "id": "rahul0408b/deepfake-video-extract",
+  "title": "deepfake-video-extract",
+  "code_file": "video_extract.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
