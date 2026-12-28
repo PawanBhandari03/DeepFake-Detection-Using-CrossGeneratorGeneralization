@@ -51,7 +51,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 ### Week 12 · Video basics 🎞️
 - [ ] Read a video with OpenCV and sample frames (1–2 per second)
 - [ ] Detect and crop faces (MTCNN or MediaPipe)
-- [ ] Script: `video → folder of face crops`
+- [x] Script: `video → folder of face crops`
 
 ### Week 13 · Prepare video data 📦
 - [ ] Run the script on a FaceForensics++ subset (c23 version)
@@ -82,6 +82,9 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 
 | Date | What I did | Branch / commit |
 |---|---|---|
+| 2026-12-28 | 🧪 Set up the Python environment, ran the real baseline (Phase 1 model on face crops) on demo clips, and checked the Video tab with a headless test: no errors, timeline and gallery render. A clip with no face falls back to whole frames. | `bhoomi` |
+| 2026-12-28 | 📝 Added draft `docs/Phase2_Summary.md` and `docs/Video_Test_Failures.md` | `bhoomi` |
+| 2026-12-28 | 🗂️ Wrote `prototype/video_data.py` (splits by `source_id`, crop extraction) and data cards in `docs/data_cards/` | `bhoomi` |
 | 2026-12-28 | 🤝 Pulled Rahul's `rahul-video` work (frame extraction, detector, training and eval scripts, Video tab, plans) and merged it into `bhoomi` | `bhoomi` |
 | 2026-12-28 | 🌱 Cloned and pulled the project, created my own `bhoomi` branch, and started this overview | `bhoomi` |
 
