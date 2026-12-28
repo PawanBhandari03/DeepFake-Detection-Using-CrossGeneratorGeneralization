@@ -1,0 +1,123 @@
+# 🌸 Bhoomi's Project Overview 🌸
+
+> *A living diary of everything I do on this project. Every task, every plan, every small win gets written down here.* ✨
+
+| | |
+|---|---|
+| 👩‍💻 **Who** | Bhoomi Kushwah |
+| 🧸 **Team** | The Perceptrons: Pawan Bhandari (🖼️ images), Rahul Bramhankar & Bhoomi Kushwah (🎬 video) |
+| 🎓 **Project** | Unified Content Authenticity Verification System (DeepFake Detection Using Cross-Generator Generalization) |
+| 🏫 **College** | JSPM's BSIOTR, Wagholi, Pune · Guide: Dr. G. M. Bhandari (HOD) |
+| 🌿 **My branch** | `bhoomi` (I never touch `main`) |
+| 📌 **My focus** | Phase 2, the **Video** part 🎬 |
+
+---
+
+## 🗺️ The Big Picture
+
+| Phase | What | Who | Status |
+|---|---|---|---|
+| 🖼️ **Phase 1** | Image deepfake detection | Pavan | ✅ Working prototype |
+| 🎬 **Phase 2** | Video deepfake detection | Rahul + Bhoomi | 🌱 Just started |
+| 📄 **Phase 3** | Document tamper localization | Team | ⏳ Later |
+
+**Video goal:** upload a video → analyse the faces frame by frame → one **Trust Score** for the whole video + a **timeline** showing which moments look fake.
+**Test setup:** train on **FaceForensics++**, test on **Celeb-DF v2** (unseen = the real test). Split by *video*, never by frame!
+
+---
+
+## 📊 Progress at a Glance
+
+```
+Phase 2 · Video   [░░░░░░░░░░░░░░░░░░░░]   0%   (0 / 5 weeks done)
+```
+
+| Week | Dates | Topic | Status |
+|---|---|---|---|
+| 12 | Dec 14 – 20 | Video basics (frames + face crops) | 🔲 To do |
+| 13 | Dec 21 – 27 | Prepare video data (FF++ and Celeb-DF) | 🔲 To do |
+| 14 | Dec 28 – Jan 3 | Frame-level model | 🔲 To do |
+| 15 | Jan 4 – 10 | From frames to one video score | 🔲 To do |
+| 16 | Jan 11 – 17 | Phase 2 demo ⭐ | 🔲 To do |
+
+Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
+
+> Weeks 12 and 13 are marked 🔲 because nothing has been recorded for them yet. If any of that work was done by Rahul or Pavan, update the row.
+
+---
+
+## ✅ Task Tracker (Phase 2 · Video)
+
+### Week 12 · Video basics 🎞️
+- [ ] Read a video with OpenCV and sample frames (1–2 per second)
+- [ ] Detect and crop faces (MTCNN or MediaPipe)
+- [ ] Script: `video → folder of face crops`
+
+### Week 13 · Prepare video data 📦
+- [ ] Run the script on a FaceForensics++ subset (c23 version)
+- [ ] Split by video ID into train / validation / test, and write a data card
+- [ ] Do the same for a Celeb-DF v2 test subset
+
+### Week 14 · Frame-level model 🧠
+- [ ] Test the Phase 1 image model directly on face frames
+- [ ] Train CLIP + classifier on FF++ face crops
+- [ ] Compare both, then make a results table
+
+### Week 15 · One score per video 🎯
+- [ ] Combine frame scores: average, maximum, top-20% average
+- [ ] Test on Celeb-DF v2 (unseen) and compare the methods
+
+### Week 16 · Phase 2 demo ⭐
+- [ ] Heatmaps on the most suspicious frames
+- [ ] Timeline chart of the fake-score over the video
+- [ ] Calibrate the video score and reuse the Trust Score bands
+- [ ] Add a Video tab to the Streamlit app
+- [ ] Write the Phase 2 summary
+
+---
+
+## 📓 My Work Log
+
+*Newest first. One entry for each piece of work, however small.* 🐣
+
+| Date | What I did | Branch / commit |
+|---|---|---|
+| 2026-12-28 | 🌱 Cloned and pulled the project, created my own `bhoomi` branch, and started this overview | `bhoomi` |
+
+<!-- Add new rows at the top of the table, newest first. -->
+
+---
+
+## 🧪 Results Board (Video)
+
+*Filled in as experiments finish.*
+
+| Experiment | Trained on | Tested on | Frame AUC | Video AUC | Notes |
+|---|---|---|---|---|---|
+| _(none yet)_ | | | | | |
+
+---
+
+## 💡 Decisions and Learnings
+
+- 🌿 All of my work goes to branch `bhoomi`. `main` stays untouched.
+- 🎞️ Splits are made **by video ID**, never by frame, to avoid data leakage.
+- _(add more as we go)_
+
+---
+
+## 🚧 Blockers and Questions
+
+- _(none yet)_
+
+---
+
+## 🔗 Handy Links
+
+- 📘 [Project README](README.md)
+- 🗺️ [Full Project Roadmap](PROJECT_ROADMAP.md)
+- 📚 [Docs](docs/)
+
+---
+
+<p align="center">Made with 💖 and lots of ☕ by Bhoomi</p>
