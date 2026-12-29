@@ -29,12 +29,12 @@
 ## 📊 Progress at a Glance
 
 ```
-Phase 2 · Video   [░░░░░░░░░░░░░░░░░░░░]   0%   (0 / 5 weeks done)
+Phase 2 · Video   [███████░░░░░░░░░░░░░]  37%   (6 / 16 tasks done)
 ```
 
 | Week | Dates | Topic | Status |
 |---|---|---|---|
-| 12 | Dec 14 – 20 | Video basics (frames + face crops) | 🔲 To do |
+| 12 | Dec 14 – 20 | Video basics (frames + face crops) | ✅ Done (Rahul's `video_frames.py`) |
 | 13 | Dec 21 – 27 | Prepare video data (FF++ and Celeb-DF) | 🔲 To do |
 | 14 | Dec 28 – Jan 3 | Frame-level model | 🔲 To do |
 | 15 | Jan 4 – 10 | From frames to one video score | 🔲 To do |
@@ -49,7 +49,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 ## ✅ Task Tracker (Phase 2 · Video)
 
 ### Week 12 · Video basics 🎞️
-- [ ] Read a video with OpenCV and sample frames (1–2 per second)
+- [x] Read a video with OpenCV and sample frames (1–2 per second)
 - [x] Detect and crop faces (Rahul's `video_frames.py`, YuNet)
 - [x] Script: `video → folder of face crops`
 
@@ -59,7 +59,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 - [ ] Do the same for a Celeb-DF v2 test subset
 
 ### Week 14 · Frame-level model 🧠
-- [ ] Test the Phase 1 image model directly on face frames
+- [x] Test the Phase 1 image model directly on face frames
 - [ ] Train CLIP + classifier on FF++ face crops
 - [ ] Compare both, then make a results table
 
@@ -69,9 +69,9 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 
 ### Week 16 · Phase 2 demo ⭐
 - [ ] Heatmaps on the most suspicious frames
-- [ ] Timeline chart of the fake-score over the video
+- [x] Timeline chart of the fake-score over the video
 - [ ] Calibrate the video score and reuse the Trust Score bands
-- [ ] Add a Video tab to the Streamlit app
+- [x] Add a Video tab to the Streamlit app
 - [ ] Write the Phase 2 summary
 
 ---
