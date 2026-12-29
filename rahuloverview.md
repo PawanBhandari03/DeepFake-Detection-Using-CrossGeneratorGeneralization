@@ -50,6 +50,7 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 
 | Date | What I did |
 |---|---|
+| 2026-12-29 | Merged Bhoomi's 4 newer commits (dataset verification, `splits.csv`, FF++/Celeb-DF data cards, `Dataset_Selection.md`) with a normal merge commit. `video_extract.py` now reads her ready-made crops from `/kaggle/input/dfds-mtcnn`. Headless live test of the Video page: no errors. Chrome extension was not connected, so no browser test | 
 | 2026-12-29 | Merged Bhoomi's `bhoomi` branch (from the team repo `PawanBhandari03/...`) into `rahul-video` with a normal merge commit. Made `video_extract.py` find the crops that `video_data.py` writes. Tested `video_data.py` end to end on 4 real clips. Wrote this overview |
 | 2026-12-28 | Checked 4 real clips (3 real phone clips, 1 Gemini-generated); wrote `check_videos.py`; recorded results |
 | 2026-12-26 | Versioned video models and the model picker; dummy data; Video tab and demo mode; `train_video.py`, `eval_video.py`, `video_extract`, `video_detector.py` |
@@ -65,8 +66,10 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 - **Colab run to train v1 and v2** has not happened.
 
 ## Next steps
-1. Download Celeb-DF-v2, build crops and `splits.csv` (test only).
-2. Pick a training set (FF++ or a Kaggle substitute), build crops and splits, extract features on Colab.
-3. Train v1 (face-swap, AI video held out), then v2 (+ AI-generated video). Evaluate both with `eval_video.py`.
-4. Add a note in the app when a verdict rests on a few frames only.
-5. Freeze the model on 6 Jan; demo on 10 Jan.
+(Bhoomi's `docs/Dataset_Selection.md` already picked the data: FF++ c23 + Celeb-DF crops from Kaggle `omkarpphadtare/dfds-mtcnn`; her split file is `docs/data_cards/splits.csv`.)
+1. On Kaggle: add input `omkarpphadtare/dfds-mtcnn`, plus a small dataset holding `docs/data_cards/splits.csv`; run `kaggle/video_extract/video_extract.py` (needs my Kaggle username in `kernel-metadata.json`).
+2. Download the feature files into `data/features/video/`, then `train_video.py` on `ffpp train` (thresholds on `ffpp val`) and `eval_video.py` on `ffpp test` (seen) and `celebdf test` (unseen).
+3. Train v2 with AI-generated clips added; compare v1, v2 and the Phase 1 baseline.
+4. Caveat: those crops are MTCNN 20 frames, the app uses YuNet 2 fps; check the score shift at demo time.
+5. Add a note in the app when a verdict rests on a few frames only.
+6. Freeze the model on 6 Jan; demo on 10 Jan.
