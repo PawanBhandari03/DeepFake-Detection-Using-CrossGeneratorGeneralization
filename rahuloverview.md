@@ -50,6 +50,7 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 
 | Date | What I did |
 |---|---|
+| 2026-12-29 | Downloaded by hand by Rahul: Celeb-DF-v2 (9.5 GB, 590+300 real, 5,639 fake, official test list). Checked it is complete. Baseline: Phase 1 image model on 20 real + 20 fake from the official test list gives video AUC about 0.52 (chance); real 10/20 correct, fake 3/20 caught. File: `prototype/results/celebdf_baseline_2026-12-29.json` | 
 | 2026-12-29 | Merged Bhoomi's 4 newer commits (dataset verification, `splits.csv`, FF++/Celeb-DF data cards, `Dataset_Selection.md`) with a normal merge commit. `video_extract.py` now reads her ready-made crops from `/kaggle/input/dfds-mtcnn`. Headless live test of the Video page: no errors. Chrome extension was not connected, so no browser test | 
 | 2026-12-29 | Merged Bhoomi's `bhoomi` branch (from the team repo `PawanBhandari03/...`) into `rahul-video` with a normal merge commit. Made `video_extract.py` find the crops that `video_data.py` writes. Tested `video_data.py` end to end on 4 real clips. Wrote this overview |
 | 2026-12-28 | Checked 4 real clips (3 real phone clips, 1 Gemini-generated); wrote `check_videos.py`; recorded results |
