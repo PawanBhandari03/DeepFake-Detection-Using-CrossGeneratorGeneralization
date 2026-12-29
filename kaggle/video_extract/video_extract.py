@@ -95,8 +95,20 @@ def flush():
     buf, meta, n_files = [], [], n_files + 1
 
 
+def find_crops(crop_dir):
+    """crop_dir is relative. video_data.py saves crops under the repo root (crops/...) while splits.csv sits in
+    data/video/, so look next to splits.csv first, then in the parent folders (also fine after zipping both together)."""
+    here = os.path.abspath(INPUT)
+    for _ in range(4):
+        files = sorted(glob.glob(os.path.join(here, crop_dir, "*.jpg")))
+        if files:
+            return files
+        here = os.path.dirname(here)
+    return []
+
+
 for r in splits.itertuples():
-    files = sorted(glob.glob(os.path.join(INPUT, r.crop_dir, "*.jpg")))
+    files = find_crops(r.crop_dir)
     for fp in files:
         t = re.search(r"t(\d+\.\d+)", os.path.basename(fp))
         t = float(t.group(1)) if t else -1.0
