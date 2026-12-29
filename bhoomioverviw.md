@@ -29,13 +29,13 @@
 ## 📊 Progress at a Glance
 
 ```
-Phase 2 · Video   [███████░░░░░░░░░░░░░]  37%   (6 / 16 tasks done)
+Phase 2 · Video   [██████████░░░░░░░░░░]  50%   (8 / 16 tasks done)
 ```
 
 | Week | Dates | Topic | Status |
 |---|---|---|---|
 | 12 | Dec 14 – 20 | Video basics (frames + face crops) | ✅ Done (Rahul's `video_frames.py`) |
-| 13 | Dec 21 – 27 | Prepare video data (FF++ and Celeb-DF) | 🔲 To do |
+| 13 | Dec 21 – 27 | Prepare video data (FF++ and Celeb-DF) | 🚧 In progress (splits + data cards done; own crop run on FF++ not done) |
 | 14 | Dec 28 – Jan 3 | Frame-level model | 🔲 To do |
 | 15 | Jan 4 – 10 | From frames to one video score | 🔲 To do |
 | 16 | Jan 11 – 17 | Phase 2 demo ⭐ | 🔲 To do |
@@ -55,8 +55,8 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 
 ### Week 13 · Prepare video data 📦
 - [ ] Run the script on a FaceForensics++ subset (c23 version)
-- [ ] Split by video ID into train / validation / test, and write a data card
-- [ ] Do the same for a Celeb-DF v2 test subset
+- [x] Split by video ID into train / validation / test, and write a data card
+- [x] Do the same for a Celeb-DF v2 test subset
 
 ### Week 14 · Frame-level model 🧠
 - [x] Test the Phase 1 image model directly on face frames
@@ -83,6 +83,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 | Date | What I did | Branch / commit |
 |---|---|---|
 | 2026-12-28 | 📮 Found the official request pages for FaceForensics++ and Celeb-DF v2 and drafted the purpose text. **Forms not yet submitted** (Bhoomi to do) | `bhoomi` |
+| 2026-12-29 | ✅ Verified Kaggle datasets through the public API (all 3 exist; `dfds-mtcnn` DOES contain Celeb-DF, 1,190 videos; full Celeb-DF v2 copy found: `reubensuju/celeb-df-v2`). Built `splits.csv` (ffpp 70/15/15 by source group, celebdf test-only), added `ready` mode to `video_data.py`, wrote data cards and `docs/Dataset_Selection.md`. Non-face crops 0.8–4.2% (sampled). Not yet done: training, own YuNet crops | `bhoomi` |
 | 2026-12-29 | 🔎 Searched for Kaggle video-deepfake datasets; Pawan's 3 slugs exist but could not be opened from here. Wrote `kaggle/inspect_video_datasets.py` to check size, columns, labels and Celeb-DF frames in a Kaggle notebook. Nothing inspected yet | `bhoomi` |
 | 2026-12-28 | 🧪 Set up the Python environment, ran the real baseline (Phase 1 model on face crops) on demo clips, and checked the Video tab with a headless test: no errors, timeline and gallery render. A clip with no face falls back to whole frames. | `bhoomi` |
 | 2026-12-28 | 📝 Added draft `docs/Phase2_Summary.md` and `docs/Video_Test_Failures.md` | `bhoomi` |
