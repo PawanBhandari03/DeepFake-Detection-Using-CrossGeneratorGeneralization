@@ -1,0 +1,378 @@
+[
+ {
+  "ref": "omkarpphadtare/dfds-mtcnn",
+  "title": "dfds_mtcnn",
+  "owner": "omkarpphadtare",
+  "license": "MIT",
+  "size_gb": 0.95,
+  "downloads": 32,
+  "votes": 2,
+  "last_updated": "2026-02-28",
+  "listing_complete": true,
+  "files_listed": 79802,
+  "extensions": {
+   ".jpg": 79800,
+   ".csv": 2
+  },
+  "videos_or_frame_folders": 3990,
+  "by_label": {
+   "fake": 2100,
+   "real": 1890
+  },
+  "by_source_prefix": {
+   "ffc23": 2800,
+   "celebdf": 1190
+  },
+  "csv_files": {
+   "failed_mtcnn.csv": [],
+   "metadata_mtcnn.csv": []
+  },
+  "mentions_celebdf": true,
+  "description_head": "***\n\n# 🎭 Deepfake Face Frames — MTCNN Extracted (FF-C23 + Celeb-DF v2)\n\n## Overview\nThis dataset contains **79,800 face-cropped frames** extracted from **3,990 videos** across two major deepfake benchmark datasets — FaceForensics++ (C23 compression) and Celeb-DF v2. All frames were extracted using **MTCNN (Multi-task Cascaded Convolutional Networks)** via `facenet-pytorch`, with a center-crop fallback policy to guarantee exactly 20 frames per video regardless of face detection confidence.\n\nThis dataset is purpose-built for training, validating, and benchmarking **binary deepfake detection clas",
+  "csv_profiles": {
+   "failed_mtcnn.csv": {
+    "rows": 0,
+    "columns": []
+   },
+   "metadata_mtcnn.csv": {
+    "rows": 3990,
+    "columns": [
+     "video_id",
+     "source",
+     "category",
+     "label",
+     "frames_extracted",
+     "original_file"
+    ],
+    "counts[source]": {
+     "FF-C23": 2800,
+     "Celeb-DF": 1190
+    },
+    "counts[category]": {
+     "Real": 1000,
+     "DeepFakeDetection": 300,
+     "Deepfakes": 300,
+     "Face2Face": 300,
+     "FaceShifter": 300,
+     "FaceSwap": 300,
+     "NeuralTextures": 300,
+     "Celeb-real": 590,
+     "YouTube-real": 300,
+     "Celeb-synthesis": 300
+    },
+    "counts[label]": {
+     "0": 1890,
+     "1": 2100
+    },
+    "counts[frames_extracted]": {
+     "20": 3990
+    }
+   }
+  }
+ },
+ {
+  "ref": "omkarpphadtare/dataset-dfds",
+  "title": "dataset_dfds",
+  "owner": "omkarpphadtare",
+  "license": "Unknown",
+  "size_gb": 1.07,
+  "downloads": 53,
+  "votes": 2,
+  "last_updated": "2026-02-04",
+  "listing_complete": true,
+  "files_listed": 79444,
+  "extensions": {
+   ".jpg": 79440,
+   ".csv": 2,
+   ".md": 1,
+   ".ipynb": 1
+  },
+  "videos_or_frame_folders": 3972,
+  "by_label": {
+   "fake": 2092,
+   "real": 1880
+  },
+  "by_source_prefix": {
+   "ffc23": 2791,
+   "celebdf": 1181
+  },
+  "csv_files": {
+   "dataset_metadata_3990_20f.csv": [],
+   "failed_videos_3990_20f.csv": []
+  },
+  "mentions_celebdf": true,
+  "description_head": "Deepfake Detection Frame Dataset (FF++ C23 + Celeb-DF v2)\nOverview\nThis dataset contains face-centric frame sequences extracted from two widely used deepfake benchmarks: FaceForensics++ (C23) and Celeb-DF v2. It is designed to support spatio-temporal deepfake detection models (e.g., ResNeXt, Xception, EfficientNet combined with LSTM or transformer layers) by providing pre-processed facial crops, so users do not need to run heavy video and face-extraction pipelines themselves.\n\nEach video is represented by 20 evenly spaced face frames at a fixed resolution of 224×224 pixels. The dataset include",
+  "csv_profiles": {
+   "dataset_metadata_3990_20f.csv": {
+    "rows": 3972,
+    "columns": [
+     "video_id",
+     "source",
+     "category",
+     "label",
+     "frames_extracted",
+     "original_file"
+    ],
+    "counts[source]": {
+     "FF-C23": 2791,
+     "Celeb-DF": 1181
+    },
+    "counts[category]": {
+     "Real": 999,
+     "DeepFakeDetection": 296,
+     "Deepfakes": 298,
+     "Face2Face": 300,
+     "FaceShifter": 299,
+     "FaceSwap": 299,
+     "NeuralTextures": 300,
+     "Celeb-real": 582,
+     "YouTube-real": 299,
+     "Celeb-synthesis": 300
+    },
+    "counts[label]": {
+     "0": 1880,
+     "1": 2092
+    },
+    "counts[frames_extracted]": {
+     "20": 3972
+    }
+   },
+   "failed_videos_3990_20f.csv": {
+    "rows": 18,
+    "columns": [
+     "video_id",
+     "source",
+     "category",
+     "label",
+     "original_file",
+     "reason"
+    ],
+    "counts[source]": {
+     "FF-C23": 9,
+     "Celeb-DF": 9
+    },
+    "counts[category]": {
+     "Real": 1,
+     "DeepFakeDetection": 4,
+     "Deepfakes": 2,
+     "FaceShifter": 1,
+     "FaceSwap": 1,
+     "Celeb-real": 8,
+     "YouTube-real": 1
+    },
+    "counts[label]": {
+     "0": 10,
+     "1": 8
+    },
+    "counts[reason]": {
+     "face_extraction_failed": 18
+    }
+   }
+  }
+ },
+ {
+  "ref": "xdxd003/ff-c23",
+  "title": "FaceForensics++ Dataset (C23)",
+  "owner": "xdxd003",
+  "license": "Other (specified in description)",
+  "size_gb": 17.92,
+  "downloads": 178695,
+  "votes": 131,
+  "last_updated": "2024-12-07",
+  "listing_complete": true,
+  "files_listed": 7010,
+  "extensions": {
+   ".mp4": 7000,
+   ".csv": 10
+  },
+  "videos_or_frame_folders": 7000,
+  "by_label": {
+   "unknown": 6000,
+   "real": 1000
+  },
+  "by_source_prefix": {
+   "DeepFakeDetection": 1000,
+   "Deepfakes": 1000,
+   "Face2Face": 1000,
+   "FaceShifter": 1000,
+   "FaceSwap": 1000,
+   "NeuralTextures": 1000,
+   "original": 1000
+  },
+  "csv_files": {
+   "FaceForensics++_C23/csv/DeepFakeDetection.csv": [],
+   "FaceForensics++_C23/csv/Deepfakes.csv": [],
+   "FaceForensics++_C23/csv/FF++_Metadata.csv": [],
+   "FaceForensics++_C23/csv/FF++_Metadata_Shuffled.csv": [],
+   "FaceForensics++_C23/csv/Face2Face.csv": [],
+   "FaceForensics++_C23/csv/FaceShifter.csv": [],
+   "FaceForensics++_C23/csv/FaceSwap.csv": [],
+   "FaceForensics++_C23/csv/Mean_Data.csv": [],
+   "FaceForensics++_C23/csv/NeuralTextures.csv": [],
+   "FaceForensics++_C23/csv/original.csv": []
+  },
+  "mentions_celebdf": false,
+  "description_head": "This is the FaceForensics++ dataset downloaded from original scripts. The dataset contains the following folders:\nDeepFakeDetection, Deepfakes, Face2Face, FaceShifter, FaceSwap, NeuralTextures, original, csv. Total 7010 files with 7000 mp4 videos (6000 deepfake, 1000 real) and 10 csv files\n\n## Folder Info:\n\n**DeepFakeDetection**  -  1000 deepfake videos.\n\n**Deepfakes**  -  1000 deepfake videos.\n\n**Face2Face**  -  1000 deepfake videos.\n\n**FaceShifter**  -  1000 deepfake videos.\n\n**FaceSwap**  -  1000 deepfake videos.\n\n**NeuralTextures**  -  1000 deepfake videos.\n\n**original**  -  1000 real vide",
+  "csv_profiles": {
+   "FaceForensics++_C23/csv/DeepFakeDetection.csv": {
+    "rows": 1000,
+    "columns": [
+     "",
+     "File Path",
+     "Label",
+     "Frame Count",
+     "Width",
+     "Height",
+     "Codec",
+     "File Size(MB)"
+    ],
+    "counts[Label]": {
+     "FAKE": 1000
+    },
+    "counts[Width]": {
+     "1920": 1000
+    },
+    "counts[Height]": {
+     "1080": 1000
+    },
+    "counts[Codec]": {
+     "h264": 1000
+    }
+   },
+   "FaceForensics++_C23/csv/Deepfakes.csv": {
+    "rows": 1000,
+    "columns": [
+     "",
+     "File Path",
+     "Label",
+     "Frame Count",
+     "Width",
+     "Height",
+     "Codec",
+     "File Size(MB)"
+    ],
+    "counts[Label]": {
+     "FAKE": 1000
+    },
+    "counts[Height]": {
+     "480": 536,
+     "720": 337,
+     "1080": 126,
+     "718": 1
+    },
+    "counts[Codec]": {
+     "h264": 1000
+    }
+   },
+   "FaceForensics++_C23/csv/FF++_Metadata.csv": {
+    "rows": 7000,
+    "columns": [
+     "",
+     "File Path",
+     "Label",
+     "Frame Count",
+     "Width",
+     "Height",
+     "Codec",
+     "File Size(MB)"
+    ],
+    "counts[Label]": {
+     "FAKE": 6000,
+     "REAL": 1000
+    },
+    "counts[Height]": {
+     "1080": 1756,
+     "480": 3216,
+     "720": 2022,
+     "718": 6
+    },
+    "counts[Codec]": {
+     "h264": 7000
+    }
+   },
+   "FaceForensics++_C23/csv/FF++_Metadata_Shuffled.csv": {
+    "rows": 7000,
+    "columns": [
+     "",
+     "File Path",
+     "Label",
+     "Frame Count",
+     "Width",
+     "Height",
+     "Codec",
+     "File Size(MB)"
+    ],
+    "counts[Label]": {
+     "REAL": 1000,
+     "FAKE": 6000
+    },
+    "counts[Height]": {
+     "1080": 1756,
+     "480": 3216,
+     "720": 2022,
+     "718": 6
+    },
+    "counts[Codec]": {
+     "h264": 7000
+    }
+   }
+  }
+ },
+ {
+  "ref": "reubensuju/celeb-df-v2",
+  "title": "Celeb DF (v2)",
+  "owner": "reubensuju",
+  "license": "Unknown",
+  "size_gb": 10.16,
+  "downloads": 94581,
+  "votes": 81,
+  "last_updated": "2023-04-12",
+  "listing_complete": true,
+  "files_listed": 6530,
+  "extensions": {
+   ".mp4": 6529,
+   ".txt": 1
+  },
+  "videos_or_frame_folders": 6529,
+  "by_label": {
+   "unknown": 6529
+  },
+  "by_source_prefix": {
+   "Celeb-synthesis": 5639,
+   "Celeb-real": 590,
+   "YouTube-real": 300
+  },
+  "csv_files": {},
+  "mentions_celebdf": true,
+  "description_head": "Celeb-DF (v2) dataset contains real and DeepFake synthesized videos having similar visual quality on par with those circulated online. The Celeb-DF (v2) dataset is greatly extended from our previous Celeb-DF (v1), which only contains 795 DeepFake videos. To date, Celeb-DF includes 590 original videos collected from YouTube with subjects of different ages, ethic groups and genders, and 5639 corresponding DeepFake videos.",
+  "csv_profiles": {}
+ },
+ {
+  "ref": "itamargr/dfdc-faces-of-the-train-sample",
+  "title": "dfdc faces of the train sample",
+  "owner": "itamargr",
+  "license": "Database: Open Database, Contents: © Original Authors",
+  "size_gb": 4.06,
+  "downloads": 8904,
+  "votes": 63,
+  "last_updated": "2020-03-01",
+  "listing_complete": false,
+  "files_listed": 120000,
+  "extensions": {
+   ".png": 120000
+  },
+  "videos_or_frame_folders": 4,
+  "by_label": {
+   "fake": 2,
+   "real": 2
+  },
+  "by_source_prefix": {
+   "fake": 2,
+   "real": 2
+  },
+  "csv_files": {},
+  "mentions_celebdf": false,
+  "description_head": "### Overview\n\nIn Deepfake Detection Challenge, many public kernel use the faces at each frame. Here there are all the faces of the tran sample plitted into training set and validation set. Each set has faces from real and fake videos\n\nFeel free the use this dataset to train your models in Deepfake Detection Challenge. If you find this dataset useful, please consider upvoting to it.\n\n### Creation method\n\nThe dataset was created by [facenet_pytorch library](https://github.com/timesler/facenet-pytorch).\nI used the following code to create the images from a video clip. A part of the code was taken",
+  "csv_profiles": {}
+ }
+]
