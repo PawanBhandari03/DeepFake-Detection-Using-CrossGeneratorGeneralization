@@ -59,7 +59,7 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 ## Blockers and what I need
 
 - **FaceForensics++ and Celeb-DF access forms are still not submitted** (Bhoomi has drafted the text).
-- **A Celeb-DF-v2 zip is on Google Drive** (link given 29 Dec). I did not download it: it is a large file from a link I cannot verify. Rahul downloads it, then `python prototype/video_data.py celebdf --root <folder> --rule celebdf --test-only`. Celeb-DF is test only, never training.
+- **A Celeb-DF-v2 zip is on Google Drive** (link given 29 Dec). Not downloaded yet: it is a large file from a link whose owner is not shown, so it must be downloaded by hand (and checked) first. Then run `python prototype/video_data.py celebdf --root <folder> --rule celebdf --test-only`. Celeb-DF is test only, never training.
 - **No fake training set yet.** Without FF++ (or a Kaggle substitute) there is nothing to train video v1 on. Bhoomi is checking Kaggle datasets with `kaggle/inspect_video_datasets.py`.
 - **No real face videos yet** (Rahul to provide); all clips so far have no faces.
 - **Colab run to train v1 and v2** has not happened.
