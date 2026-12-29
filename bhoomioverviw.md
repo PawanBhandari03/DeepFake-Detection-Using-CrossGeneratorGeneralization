@@ -83,6 +83,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 | Date | What I did | Branch / commit |
 |---|---|---|
 | 2026-12-28 | 📮 Found the official request pages for FaceForensics++ and Celeb-DF v2 and drafted the purpose text. **Forms not yet submitted** (Bhoomi to do) | `bhoomi` |
+| 2026-12-29 | 🔎 Searched for Kaggle video-deepfake datasets; Pawan's 3 slugs exist but could not be opened from here. Wrote `kaggle/inspect_video_datasets.py` to check size, columns, labels and Celeb-DF frames in a Kaggle notebook. Nothing inspected yet | `bhoomi` |
 | 2026-12-28 | 🧪 Set up the Python environment, ran the real baseline (Phase 1 model on face crops) on demo clips, and checked the Video tab with a headless test: no errors, timeline and gallery render. A clip with no face falls back to whole frames. | `bhoomi` |
 | 2026-12-28 | 📝 Added draft `docs/Phase2_Summary.md` and `docs/Video_Test_Failures.md` | `bhoomi` |
 | 2026-12-28 | 🗂️ Wrote `prototype/video_data.py` (splits by `source_id`, crop extraction) and data cards in `docs/data_cards/` | `bhoomi` |
