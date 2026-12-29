@@ -96,6 +96,20 @@ def flush():
     buf, meta, n_files = [], [], n_files + 1
 
 
+_ROOTS = {}
+
+
+def _crop_roots(crop_dir):
+    """Folders that contain the first part of crop_dir. Kaggle may mount a dataset at /kaggle/input/<name> or one
+    level deeper (/kaggle/input/datasets/<owner>/<name>), so search for it once and remember the answer."""
+    top = crop_dir.replace("\\", "/").split("/")[0]
+    if top not in _ROOTS:
+        hits = glob.glob(f"/kaggle/input/**/{top}", recursive=True)
+        _ROOTS[top] = [os.path.dirname(h) for h in hits if os.path.isdir(h)] + ([VIDEO_CROPS] if VIDEO_CROPS else [])
+        print("crop roots for", top, "->", _ROOTS[top])
+    return _ROOTS[top]
+
+
 def find_crops(crop_dir):
     """crop_dir is relative. video_data.py saves crops under the repo root (crops/...) while splits.csv sits in
     data/video/, so look next to splits.csv first, then in the parent folders (also fine after zipping both together)."""
@@ -106,8 +120,7 @@ def find_crops(crop_dir):
             return files
         here = os.path.dirname(here)
     # ready-made crops (Kaggle dfds-mtcnn): crop_dir is relative to /kaggle/input/<dataset>/
-    roots = glob.glob("/kaggle/input/*/") + ([VIDEO_CROPS] if VIDEO_CROPS else [])
-    for root in roots:
+    for root in _crop_roots(crop_dir):
         files = sorted(glob.glob(os.path.join(root, crop_dir, "*.jpg")))
         if files:
             return files
