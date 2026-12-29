@@ -3,6 +3,7 @@
     python prototype/video_data.py ffpp    --root D:/data/ffpp    --rule ffpp
     python prototype/video_data.py celebdf --root D:/data/celebdf --rule celebdf --test-only
     python prototype/video_data.py local   --root prototype/test_videos      # own clips, rule "stem"
+    python prototype/video_data.py ready   --ready-meta metadata_mtcnn.csv   # READY-MADE crops (Kaggle dfds-mtcnn)
 
 Expected folder layout:   <root>/real/*.mp4   and   <root>/fake/*.mp4   (sub-folders per method are fine).
 
@@ -107,6 +108,37 @@ def build_table(dataset: str, root: Path, rule: str, test_only: bool, seed: int 
     return pd.DataFrame(rows)
 
 
+def table_from_ready_metadata(meta: Path, crop_root: str, seed: int = 0) -> pd.DataFrame:
+    """Table for ready-made crops (Kaggle dfds-mtcnn: metadata_mtcnn.csv, one folder of crops per video).
+
+    FF-C23 rows  -> dataset "ffpp", split 70/15/15 by source group. A fake '283_313' uses real videos 283
+                    and 313, so those ids are united; DeepFakeDetection names start with an actor id
+                    ('15_25__talking...') and are grouped by that actor so they never mix with FF++ ids.
+    Celeb-DF rows -> dataset "celebdf", every video in "test" (never trained on, never used for thresholds).
+    """
+    m = pd.read_csv(meta)
+    groups, ids = _Groups(), {}
+    for r in m.itertuples():
+        stem = Path(r.original_file).stem
+        if r.source == "Celeb-DF":
+            ids[r.video_id] = [f"celebdf:{i}" for i in raw_ids(Path(r.original_file), "celebdf")]
+        elif r.category == "DeepFakeDetection":
+            actor = re.match(r"\d+", stem).group()
+            ids[r.video_id] = [f"dfd:{actor}"]
+        else:
+            ids[r.video_id] = [f"ffpp:{i}" for i in raw_ids(Path(r.original_file), "ffpp")]
+        for other in ids[r.video_id][1:]:
+            groups.union(ids[r.video_id][0], other)
+    rows = []
+    for r in m.itertuples():
+        ds = "celebdf" if r.source == "Celeb-DF" else "ffpp"
+        src = groups.find(ids[r.video_id][0])
+        rows.append(dict(video_id=r.video_id, source_id=src, dataset=ds, label=int(r.label),
+                         split=assign_split(src, ds, seed, test_only=(ds == "celebdf")),
+                         crop_dir=f"{crop_root}/{'fake' if r.label else 'real'}/{r.video_id}"))
+    return pd.DataFrame(rows)
+
+
 def check_no_leak(df: pd.DataFrame) -> None:
     """Fail loudly if one source_id lands in two splits (rule 1 of the plan)."""
     bad = df.groupby("source_id")["split"].nunique()
@@ -139,8 +171,12 @@ def extract_crops(df: pd.DataFrame, fps: float, max_frames: int, whole_frame: bo
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("dataset", help="name written to the dataset column: ffpp, celebdf, aivideo, local ...")
-    ap.add_argument("--root", required=True, help="folder with real/ and fake/")
+    ap.add_argument("dataset", help="name written to the dataset column: ffpp, celebdf, aivideo, local ... "
+                                    "or 'ready' with --ready-meta")
+    ap.add_argument("--root", help="folder with real/ and fake/")
+    ap.add_argument("--ready-meta", type=Path, help="metadata csv of ready-made crops (mode 'ready')")
+    ap.add_argument("--crop-root", default="deepfake_frames_3990_20f_mtcnn",
+                    help="folder of ready-made crops, written in front of crop_dir")
     ap.add_argument("--rule", choices=["ffpp", "celebdf", "stem"], default="stem", help="how source_id is found")
     ap.add_argument("--test-only", action="store_true", help="every video goes to the test split (Celeb-DF)")
     ap.add_argument("--whole-frame", action="store_true", help="whole-frame crops (AI-generated video, no face)")
@@ -150,6 +186,21 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
 
+    if a.dataset == "ready":
+        if not a.ready_meta:
+            raise SystemExit("mode 'ready' needs --ready-meta")
+        df = table_from_ready_metadata(a.ready_meta, a.crop_root, a.seed)
+        check_no_leak(df)
+        SPLITS_CSV.parent.mkdir(parents=True, exist_ok=True)
+        if SPLITS_CSV.exists():                   # replace ffpp/celebdf rows, keep other datasets
+            old = pd.read_csv(SPLITS_CSV)
+            df = pd.concat([old[~old["dataset"].isin(df["dataset"].unique())], df], ignore_index=True)
+        df.to_csv(SPLITS_CSV, index=False)
+        print(f"{len(df)} videos -> {SPLITS_CSV}")
+        print(df.groupby(["dataset", "split", "label"]).size().unstack(fill_value=0).rename(columns={0: "real", 1: "fake"}))
+        return
+    if not a.root:
+        raise SystemExit("--root is required")
     df = build_table(a.dataset, Path(a.root), a.rule, a.test_only, a.seed)
     check_no_leak(df)
     if not a.no_crops:
