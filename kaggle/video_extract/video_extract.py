@@ -25,6 +25,7 @@ INPUT = os.environ.get("VIDEO_INPUT", "")          # folder with splits.csv; emp
 OUT = os.environ.get("VIDEO_OUT", "/kaggle/working/feats" if os.path.exists("/kaggle") else "feats")
 CHUNK = 4000                                        # crops per output file
 SEED = 0
+VIDEO_CROPS = os.environ.get("VIDEO_CROPS", "")      # root of ready-made crops, if not under /kaggle/input
 os.makedirs(OUT, exist_ok=True)
 random.seed(SEED); np.random.seed(SEED)
 
@@ -104,6 +105,12 @@ def find_crops(crop_dir):
         if files:
             return files
         here = os.path.dirname(here)
+    # ready-made crops (Kaggle dfds-mtcnn): crop_dir is relative to /kaggle/input/<dataset>/
+    roots = glob.glob("/kaggle/input/*/") + ([VIDEO_CROPS] if VIDEO_CROPS else [])
+    for root in roots:
+        files = sorted(glob.glob(os.path.join(root, crop_dir, "*.jpg")))
+        if files:
+            return files
     return []
 
 
