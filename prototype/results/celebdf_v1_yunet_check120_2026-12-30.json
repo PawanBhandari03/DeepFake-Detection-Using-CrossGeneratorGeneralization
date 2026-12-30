@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-30",
+  "what": "video_head_v1 through the app pipeline (YuNet crops, margin 0.30, 12 frames) on 120 official Celeb-DF test videos (60 real, 60 fake); the first 40 are the earlier sample, 80 are new",
+  "video_auc_120": {"mean": 0.620, "max": 0.607, "top20": 0.620},
+  "verdicts_last_80": {"real": {"correct": 21, "uncertain": 15, "wrong": 4}, "fake": {"flagged": 12, "uncertain": 17, "wrong": 11}},
+  "compare_to": {"kaggle_mtcnn_crops_all_1190_videos_top20": 0.7874, "phase1_baseline_40_videos_top20": 0.507},
+  "reading": "On a larger sample the app pipeline gives AUC about 0.62, better than the 40-video estimate (0.57) but still well below 0.79 on the dataset's own tight MTCNN crops. Gap is consistent with the crop framing difference (training crops are tight, app crops are 1.6x wider). Next: tighten the app margin to match the training crops (chosen from the training crops, not from Celeb-DF scores)."
+}
