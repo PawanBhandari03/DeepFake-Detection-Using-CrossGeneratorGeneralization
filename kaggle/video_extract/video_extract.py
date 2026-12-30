@@ -29,10 +29,19 @@ VIDEO_CROPS = os.environ.get("VIDEO_CROPS", "")      # root of ready-made crops,
 os.makedirs(OUT, exist_ok=True)
 random.seed(SEED); np.random.seed(SEED)
 
+SPLITS_URL = ("https://raw.githubusercontent.com/RAHUL0408-B/DeepFake-Detection-Using-CrossGeneratorGeneralization/"
+              "rahul-video/docs/data_cards/splits.csv")
 if not INPUT:
     hits = glob.glob("/kaggle/input/**/splits.csv", recursive=True) + glob.glob("/content/**/splits.csv", recursive=True)
     if not hits:
-        sys.exit("splits.csv not found - set VIDEO_INPUT")
+        print("splits.csv not found in the inputs. Folders under /kaggle/input:",
+              [os.path.join(r, d) for r, ds, _ in os.walk("/kaggle/input") for d in ds if r.count("/") <= 4][:20])
+        print("Downloading splits.csv from GitHub instead ...")
+        os.makedirs("/kaggle/working/splits", exist_ok=True) if os.path.exists("/kaggle") else os.makedirs("splits", exist_ok=True)
+        dst = "/kaggle/working/splits" if os.path.exists("/kaggle") else "splits"
+        import urllib.request
+        urllib.request.urlretrieve(SPLITS_URL, os.path.join(dst, "splits.csv"))
+        hits = [os.path.join(dst, "splits.csv")]
     INPUT = os.path.dirname(hits[0])
 print("input:", INPUT)
 splits = pd.read_csv(os.path.join(INPUT, "splits.csv"))
@@ -143,4 +152,6 @@ for r in splits.itertuples():
         if len(buf) >= CHUNK:
             flush()
 flush()
+if n_files == 0:
+    sys.exit("No crops were found, nothing saved. Check the 'crop roots' line above and that dfds-mtcnn is an input.")
 print("done:", n_files, "files in", OUT)
