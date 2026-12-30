@@ -27,7 +27,9 @@ from PIL import Image
 YUNET_PATH = Path(__file__).parent / "weights" / "face_detection_yunet_2023mar.onnx"
 CROP_SIZE = 224          # CLIP input size
 HI_SIZE = 448            # larger copy of each crop, used only for heatmaps
-MARGIN = 0.30            # extra context around the face box (fraction of box size)
+MARGIN = 0.05            # extra context around the face box (fraction of box size). The training crops (Kaggle
+                         # dfds-mtcnn, MTCNN) are tight: YuNet finds the face box covering 86-92% of their width,
+                         # i.e. margin 0.04-0.08. The app must frame faces the same way (it was 0.30 = 1.6x too wide).
 MIN_FACE = 48            # ignore faces smaller than this many pixels (width)
 DET_MAX_SIDE = 640       # frames are shrunk to this before detection (speed)
 
