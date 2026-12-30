@@ -169,9 +169,12 @@ def _get_detector():
     if _DETECTOR is None:
         from detector import Detector       # imports torch + open_clip; first call downloads CLIP weights
         _DETECTOR = Detector("cuda" if _cuda() else "cpu")
-        from detector import load_our_head
-        from video_models import list_video_models
-        for m in list_video_models():                   # every version written by train_video.py stays available
+    # Every version written by train_video.py stays available. Checked on every call, so a model trained while the
+    # app is already running shows up without a restart (the picker reads the disk, the detector must match it).
+    from detector import load_our_head
+    from video_models import list_video_models
+    for m in list_video_models():
+        if m.key not in _DETECTOR.heads:
             vh = load_our_head(m.key, m.key)
             if vh is not None:
                 _DETECTOR.heads[m.key] = vh
