@@ -1,0 +1,25 @@
+{
+ "stem": "video_head_v1",
+ "train_datasets": [
+  "ffpp"
+ ],
+ "held_out": [
+  "celebdf"
+ ],
+ "parent": null,
+ "C": 10.0,
+ "aggregation": "top20",
+ "val_video_auc": {
+  "mean": 0.8930899908172637,
+  "max": 0.8904729109274564,
+  "top20": 0.8996786042240588
+ },
+ "platt": [
+  0.6558831935608703,
+  0.6704216425100773
+ ],
+ "p_real": 0.5,
+ "p_ai": 0.9006770014762878,
+ "n_train_videos": 1956,
+ "n_val_videos": 429
+}

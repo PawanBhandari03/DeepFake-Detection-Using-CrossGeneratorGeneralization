@@ -1,0 +1,25 @@
+{
+ "name": "Video model v1 - FF++ c23 (MTCNN crops), CLIP ViT-L/14 features; Celeb-DF unseen",
+ "description": "FF++ c23 (MTCNN crops), CLIP ViT-L/14 features; Celeb-DF unseen",
+ "trained_on": "ffpp (clean + compression-augmented); Platt + bands fitted on their val split; never seen: celebdf",
+ "version": 1,
+ "parent": null,
+ "train_datasets": [
+  "ffpp"
+ ],
+ "held_out": [
+  "celebdf"
+ ],
+ "created": "2026-12-30",
+ "normalize_features": true,
+ "use_frequency": false,
+ "jpeg_quality": 95,
+ "regularization_C": 10.0,
+ "aggregation": "top20",
+ "calibration": {
+  "a": 0.6558831935608703,
+  "b": 0.6704216425100773,
+  "p_real": 0.5,
+  "p_ai": 0.9006770014762878
+ }
+}
