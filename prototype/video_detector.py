@@ -77,6 +77,9 @@ def suspicious_spans(times: list[float], p: list[float], thr: float = SUSPICIOUS
     return spans
 
 
+FEW_FRAMES_SHARE = 0.25   # a flag backed by fewer suspicious frames than this gets a caution note
+
+
 def _notes(p_video: float, p: np.ndarray, times: list[float], mode: str, n_sampled: int, agg: str) -> list[str]:
     lines = []
     what = "face" if mode == "faces" else "frame"
@@ -91,6 +94,10 @@ def _notes(p_video: float, p: np.ndarray, times: list[float], mode: str, n_sampl
     share = float((p >= SUSPICIOUS).mean())
     lines.append(f"{share:.0%} of the {len(p)} analysed {what}s looked suspicious "
                  f"(video score = {'average of the most suspicious 20%' if agg == 'top20' else agg} of the frame scores).")
+    if p_video >= 0.5 and share < FEW_FRAMES_SHARE:
+        lines.append(f"Caution: this verdict rests on a few frames only. Most of the {what}s ({1 - share:.0%}) "
+                     "looked normal, and a handful of blurry or odd frames can push the score up. Check the "
+                     "top frames below before trusting it.")
     spans = suspicious_spans(times, list(p))
     if spans:
         a, b = max(spans, key=lambda s: s[1] - s[0])
