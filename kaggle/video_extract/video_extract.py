@@ -155,3 +155,34 @@ flush()
 if n_files == 0:
     sys.exit("No crops were found, nothing saved. Check the 'crop roots' line above and that dfds-mtcnn is an input.")
 print("done:", n_files, "files in", OUT)
+
+# ------------------------------------------------------------------ stage 2: train + evaluate right here
+# Features are big (~180 MB) and a draft session loses them, so train on the spot and print the small results
+# as text (copy them from the log). Set VIDEO_TRAIN=0 to skip.
+if os.environ.get("VIDEO_TRAIN", "1") == "1":
+    import base64, json, shutil
+    REPO = "/kaggle/working/repo" if os.path.exists("/kaggle") else "repo"
+    BRANCH = os.environ.get("VIDEO_BRANCH", "rahul-video")
+    if not os.path.exists(REPO):
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", BRANCH,
+                        "https://github.com/RAHUL0408-B/DeepFake-Detection-Using-CrossGeneratorGeneralization.git", REPO],
+                       check=True)
+    py = [sys.executable, os.path.join(REPO, "prototype", "train_video.py"), "--features", OUT,
+          "--train-datasets", "ffpp", "--holdout", "celebdf",
+          "--description", "FF++ c23 (MTCNN crops), CLIP ViT-L/14 features; Celeb-DF unseen"]
+    subprocess.run(py, check=True)
+    subprocess.run([sys.executable, os.path.join(REPO, "prototype", "eval_video.py"), "--features", OUT], check=True)
+    small = "/kaggle/working/small_results" if os.path.exists("/kaggle") else "small_results"
+    os.makedirs(small, exist_ok=True)
+    for sub, pats in (("weights", ("video_head_v*",)), ("results", ("video_train_v*", "video_results.json"))):
+        for pat in pats:
+            for f in glob.glob(os.path.join(REPO, "prototype", sub, pat)):
+                shutil.copy(f, small)
+    print("\n=== RESULTS (copy everything between the markers) ===")
+    for f in sorted(glob.glob(os.path.join(small, "*"))):
+        raw = open(f, "rb").read()
+        print(f"##### FILE {os.path.basename(f)} ({len(raw)} bytes) base64 #####")
+        print(base64.b64encode(raw).decode())
+    print("##### END #####")
+    shutil.make_archive(small, "zip", small)
+
