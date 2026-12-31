@@ -78,7 +78,7 @@ We build it in three phases, one at a time. Each phase ends with a working demo.
 | Event | Date |
 |---|---|
 | Semester exams | _(fill in)_ |
-| Project review dates | _(fill in)_ |
+| Project review dates | Review-I (Sem 2): Mon 28 Dec 2026 — Pawan presented alone (Rahul and Bhoomi absent, per department notice); their own presentation date, if the guide asks for one, is not yet fixed |
 | Final submission | _(fill in)_ |
 
 ---
