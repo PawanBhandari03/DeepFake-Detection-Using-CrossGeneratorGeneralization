@@ -70,6 +70,7 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 
 ## Next steps
 (Bhoomi's `docs/Dataset_Selection.md` already picked the data: FF++ c23 + Celeb-DF crops from Kaggle `omkarpphadtare/dfds-mtcnn`; her split file is `docs/data_cards/splits.csv`.)
+7. (31 Dec) Kaggle job 2 written: `kaggle/video_extract_yunet/` trains `video_head_v2` on YuNet crops of the same 2,800 FF++ videos and splits as v1. Needs you to run it on Kaggle (Save & Run All), then restore the results and re-score Celeb-DF through the app.
 1. On Kaggle: add input `omkarpphadtare/dfds-mtcnn`, plus a small dataset holding `docs/data_cards/splits.csv`; run `kaggle/video_extract/video_extract.py` (needs my Kaggle username in `kernel-metadata.json`).
 2. Download the feature files into `data/features/video/`, then `train_video.py` on `ffpp train` (thresholds on `ffpp val`) and `eval_video.py` on `ffpp test` (seen) and `celebdf test` (unseen).
 3. Train v2 with AI-generated clips added; compare v1, v2 and the Phase 1 baseline.
