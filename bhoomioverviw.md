@@ -29,7 +29,7 @@
 ## 📊 Progress at a Glance
 
 ```
-Phase 2 · Video   [████████████░░░░░░░░]  63%   (10 / 16 tasks done)
+Phase 2 · Video   [███████████████░░░░░]  75%   (12 / 16 tasks done)
 ```
 
 | Week | Dates | Topic | Status |
@@ -53,7 +53,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 - [x] Script: `video → folder of face crops`
 
 ### Week 13 · Prepare video data 📦
-- [ ] Run the script on a FaceForensics++ subset (c23 version)
+- [x] Run the script on a FaceForensics++ subset (c23 version — ran `video_frames.py`/`video_data.py` myself on 4 real raw FF++ c23 clips, 20 crops each, verified by eye)
 - [x] Split by video ID into train / validation / test, and write a data card
 - [x] Do the same for a Celeb-DF v2 test subset
 
@@ -71,7 +71,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 - [x] Timeline chart of the fake-score over the video
 - [ ] Calibrate the video score and reuse the Trust Score bands
 - [x] Add a Video tab to the Streamlit app
-- [ ] Write the Phase 2 summary
+- [x] Write the Phase 2 summary (provisional — `docs/Phase2_Summary.md`, real numbers, marked provisional pending Rahul's Jan 6 freeze)
 
 ---
 
@@ -89,6 +89,7 @@ Legend: ✅ done · 🚧 in progress · 🔲 to do · ⏸️ blocked
 | 2026-12-31 | 🔄 Synced with Rahul: he trained `video_head_v1` (FF++ test 0.93, Celeb-DF unseen 0.79 on dataset crops, 0.66 through the app after his crop-margin fix). Updated this tracker (train and compare ticked as his work, branch name, week 14). Next for me: demo clips, Video tab tests, summary | `bhoomi-video` |
 | 2026-12-31 | 🧪 Tested Rahul's `video_head_v1` (from his fork, in a separate copy so my branch stays clean) on 6 Celeb-DF test clips: 3 of 4 fakes flagged, 1 fake and both real clips went to Needs Human Review. Logged in `docs/Video_Test_Failures.md`. Still to test: phone, long, many-face and AI clips | `bhoomi-video` |
 | 2027-01-02 | 🧪 Full test of `video_head_v1` on 10 own clips (5 real, 5 AI-generated) for Review-I: 0/5 real correctly "Authentic" (3 wrongly flagged as manipulated — long, many-face, no-face clips), 0/5 AI clips correctly flagged (known limitation). Logged as a serious open issue for Rahul before the freeze | `bhoomi-video` |
+| 2027-01-02 | 📄 Ran my own extraction script on 4 raw FF++ c23 clips (2 real, 2 Deepfakes-swapped), verified the crops by eye. Wrote the provisional `Phase2_Summary.md` with real AUC numbers and both honest limits, and `Video_Demo_Rehearsal.md` as a checklist for the 10 Jan demo. Still blocked on Rahul: calibration, freeze, final numbers | `bhoomi-video` |
 | 2026-12-28 | 🧪 Set up the Python environment, ran the real baseline (Phase 1 model on face crops) on demo clips, and checked the Video tab with a headless test: no errors, timeline and gallery render. A clip with no face falls back to whole frames. | `bhoomi` |
 | 2026-12-28 | 📝 Added draft `docs/Phase2_Summary.md` and `docs/Video_Test_Failures.md` | `bhoomi` |
 | 2026-12-28 | 🗂️ Wrote `prototype/video_data.py` (splits by `source_id`, crop extraction) and data cards in `docs/data_cards/` | `bhoomi` |
