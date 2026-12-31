@@ -18,3 +18,4 @@ prototype/_cache/
 # Video phase: local test clips and extracted crops (large, regenerate)
 prototype/test_videos/
 crops/
+prototype/results/video_check_results.json
