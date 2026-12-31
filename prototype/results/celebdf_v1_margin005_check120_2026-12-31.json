@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-31",
+  "what": "video_head_v1 through the app pipeline on the same 120 official Celeb-DF test videos (60 real, 60 fake), YuNet crops, 12 frames, crop margin 0.05 (matched to the training crops) instead of 0.30",
+  "video_auc_120": {"mean": 0.670, "max": 0.661, "top20": 0.657},
+  "before_margin_0.30": {"mean": 0.620, "max": 0.607, "top20": 0.620},
+  "dataset_crops_all_1190_videos_top20": 0.7874,
+  "verdicts_last_80": {"real": {"correct": 17, "uncertain": 21, "wrong": 2}, "fake": {"flagged": 8, "uncertain": 24, "wrong": 8}},
+  "reading": "Tightening the margin helps (+0.04 to +0.05) but does not reach the 0.79 measured on the dataset's own MTCNN crops. The crop width is only part of the gap. Remaining differences: MTCNN box vs YuNet box, frame sampling (20 evenly spaced vs 12 here), centre-crop fallbacks inside the dataset, and sample noise (+/-0.05 on 120 videos). Cleanest fix: train on crops made by the same pipeline the app uses (YuNet) from full FF++ videos.",
+  "margin_derivation": "YuNet run on 3 dataset crops: face box = 86-92% of crop width -> margin 0.04-0.08; 0.05 chosen. Based on 3 images, not tuned on Celeb-DF."
+}
