@@ -404,8 +404,10 @@ Fill these in as experiments finish. Use `—` for "not run yet".
 
 | Model | FaceForensics++ (seen) | Celeb-DF v2 (unseen) |
 |---|---|---|
-| Phase 1 image model, no retraining | — | — |
-| CLIP + classifier on face frames | — | — |
+| Phase 1 image model, no retraining | 0.746 (mean 0.726, max 0.750) | 0.608 (mean 0.602, max 0.604) |
+| CLIP + classifier on face frames (`video_head_v1`, trained on FF++ only) | **0.932** (mean 0.931, max 0.926) | **0.787** (mean 0.782, max 0.783) |
+
+*Provisional, filled 31 Dec 2026, model not yet frozen (freeze is 6 Jan). Top-20% aggregation, chosen on the FF++ validation split. Measured on the Kaggle MTCNN face crops (`dfds-mtcnn`): FF++ test 415 videos, Celeb-DF v2 1,190 videos (890 real, 300 fake), Celeb-DF never used for training or for choosing settings. Source: `prototype/results/video_v1_kaggle_2026-12-30.json`. Through the app's own YuNet crops the same model scored lower on a 120-video Celeb-DF sample (AUC 0.62 with a crop margin that was too wide); the margin was then matched to the training crops, re-check in progress.*
 
 ### Phase 3 — Document (pixel F1 / IoU)
 
