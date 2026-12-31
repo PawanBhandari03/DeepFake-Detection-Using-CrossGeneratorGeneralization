@@ -69,12 +69,14 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 - **Colab run to train v1 and v2** has not happened.
 
 ## Next steps
-(Bhoomi's `docs/Dataset_Selection.md` already picked the data: FF++ c23 + Celeb-DF crops from Kaggle `omkarpphadtare/dfds-mtcnn`; her split file is `docs/data_cards/splits.csv`.)
-7. (31 Dec) Kaggle job 2 written: `kaggle/video_extract_yunet/` trains `video_head_v2` on YuNet crops of the same 2,800 FF++ videos and splits as v1. Needs you to run it on Kaggle (Save & Run All), then restore the results and re-score Celeb-DF through the app.
-1. On Kaggle: add input `omkarpphadtare/dfds-mtcnn`, plus a small dataset holding `docs/data_cards/splits.csv`; run `kaggle/video_extract/video_extract.py` (needs my Kaggle username in `kernel-metadata.json`).
-2. Download the feature files into `data/features/video/`, then `train_video.py` on `ffpp train` (thresholds on `ffpp val`) and `eval_video.py` on `ffpp test` (seen) and `celebdf test` (unseen).
-3. Train v2 with AI-generated clips added; compare v1, v2 and the Phase 1 baseline.
-4. (done 30 Dec) Video tab warns when a flag rests on under 25% suspicious frames.
-5. Caveat: those crops are MTCNN 20 frames, the app uses YuNet 2 fps; check the score shift at demo time.
-5. Add a note in the app when a verdict rests on a few frames only.
-6. Freeze the model on 6 Jan; demo on 10 Jan.
+(Data was picked by Bhoomi: FF++ c23 + Celeb-DF crops from Kaggle `omkarpphadtare/dfds-mtcnn`; her split file is `docs/data_cards/splits.csv`.)
+
+Done: Kaggle feature run, `video_head_v1` trained and in the repo (Celeb-DF unseen AUC 0.79 on the dataset's MTCNN crops, 0.66 through the app), app crop margin matched to the training crops (0.05), roadmap results table filled (provisional), few-frames caution note in the Video tab.
+
+To do, in order:
+1. Run Kaggle job 2 (`kaggle/video_extract_yunet/`, steps in `docs/Video_Colab_Runbook.md`): trains `video_head_v2` on YuNet crops of the same 2,800 FF++ videos and splits as v1.
+2. Restore the results with `prototype/restore_results.py`, re-score the 120 Celeb-DF test videos through the app with v2 and compare with v1 (0.66).
+3. Check the verdict bands (Trust cut-offs) on validation data, then on Celeb-DF.
+4. Collect 20+ real face clips and 20+ AI-generated clips from several tools, then train the AI-video model (next free version, v3).
+5. Freeze the model on 6 Jan, then update the roadmap table with the frozen numbers.
+6. Final merge into `main` with a normal merge commit (not squash); check commit emails.
