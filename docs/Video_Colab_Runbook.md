@@ -58,3 +58,18 @@ Do not push videos, crops or feature files.
 
 ## Deadlines
 Data by 28 Dec · head trained by 3 Jan · **model frozen 6 Jan** · deadline 10 Jan.
+
+
+## Job 2 - train on the app's own crops (YuNet), added 31 Dec
+
+Why: `video_head_v1` learned from tight MTCNN crops (Kaggle `dfds-mtcnn`), the app cuts faces with YuNet. Through the app v1
+scores about 0.66 AUC on Celeb-DF against 0.79 on the dataset's own crops. Job 2 trains on crops made by the app's extractor.
+
+1. Kaggle notebook, GPU on, Internet on. Inputs: `omkarpphadtare/dfds-mtcnn` (only its `metadata_mtcnn.csv` is read),
+   `xdxd003/ff-c23` (full FF++ c23 videos, read in place), your `video-splits`.
+2. Paste `kaggle/video_extract_yunet/video_extract_yunet.py` into one cell, then **Save Version -> Save & Run All (Commit)**
+   so the files survive. Check the log early: `matched N of 2800 FF++ videos` must be about 2800.
+3. When it ends, copy the text between `=== RESULTS` and `##### END #####` into `kaggle_log.txt` yourself (never retype it) and run
+   `python prototype/restore_results.py kaggle_log.txt`. It writes `video_head_v2` (next free version) into `prototype/weights/`.
+4. Celeb-DF stays on the PC: `python prototype/check_videos.py data/celebdf_test_sample --head video_head_v2 --max-frames 12 --force`
+   (and `celebdf_test_sample2`), then compare the AUC with v1 (0.66 through the app).
