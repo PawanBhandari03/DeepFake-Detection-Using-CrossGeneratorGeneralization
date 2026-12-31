@@ -61,12 +61,10 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 | 2026-12-24 | Plan for 10 Jan with the Rahul and Bhoomi split; plan PDFs |
 
 ## Blockers and what I need
-
-- **FaceForensics++ and Celeb-DF access forms are still not submitted** (Bhoomi has drafted the text).
-- **A Celeb-DF-v2 zip is on Google Drive** (link given 29 Dec). Not downloaded yet: it is a large file from a link whose owner is not shown, so it must be downloaded by hand (and checked) first. Then run `python prototype/video_data.py celebdf --root <folder> --rule celebdf --test-only`. Celeb-DF is test only, never training.
-- **No fake training set yet.** Without FF++ (or a Kaggle substitute) there is nothing to train video v1 on. Bhoomi is checking Kaggle datasets with `kaggle/inspect_video_datasets.py`.
-- **No real face videos yet** (Rahul to provide); all clips so far have no faces.
-- **Colab run to train v1 and v2** has not happened.
+- **Kaggle job 2 has to be run by me** (login needed): `kaggle/video_extract_yunet/`, with Save & Run All so the output survives.
+- **Real face clips and AI-generated clips** (20+ each, several tools) for my own test and for the AI-video model. Face clips so far: only Celeb-DF test videos.
+- **GitHub commit email** `rahulbramhankar04@gmail.com` must be added under Settings, Emails.
+- Open question: with the app's crops v1 scores about 0.66, the dataset crops give 0.79. Job 2 is meant to remove that gap.
 
 ## Next steps
 (Data was picked by Bhoomi: FF++ c23 + Celeb-DF crops from Kaggle `omkarpphadtare/dfds-mtcnn`; her split file is `docs/data_cards/splits.csv`.)
