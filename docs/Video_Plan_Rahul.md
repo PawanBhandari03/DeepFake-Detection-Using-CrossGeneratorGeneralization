@@ -68,6 +68,7 @@ Bhoomi builds the UI against a **dummy `analyze_video`** (returns fake numbers) 
 
 ### Jan 7–9 · Polish
 - [ ] Fix the bugs Bhoomi lists. Handle: no face found (clear message), very long video (cap frames), big file (size limit).
+  - Done 1 Jan: unreadable file gives a clear message; no face + face-only head switches to the Phase 1 model with a note; 30-frame cap and 200 MB limit already in place. Still open: real footage over-flagged through the app (Bhoomi's log) - needs job 2 (YuNet-crop training) and the calibration re-fit.
 - [ ] Fill the Phase 2 table in `PROJECT_ROADMAP.md` (section 9).
 
 ### Jan 10 · Deadline
