@@ -119,7 +119,7 @@ def _sample_indices(info: dict, fps: float, max_frames: int) -> tuple[list[int],
 def video_info(path: str) -> dict:
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
-        raise ValueError(f"Cannot open video: {path}")
+        raise ValueError("This file could not be read as a video (it may be empty, damaged or in an unsupported format).")
     info = {
         "fps": cap.get(cv2.CAP_PROP_FPS) or 0.0,
         "frames": int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0),
