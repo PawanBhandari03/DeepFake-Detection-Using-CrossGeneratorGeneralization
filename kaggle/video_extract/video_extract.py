@@ -25,6 +25,7 @@ INPUT = os.environ.get("VIDEO_INPUT", "")          # folder with splits.csv; emp
 OUT = os.environ.get("VIDEO_OUT", "/kaggle/working/feats" if os.path.exists("/kaggle") else "feats")
 CHUNK = 4000                                        # crops per output file
 SEED = 0
+VIDEO_CROPS = os.environ.get("VIDEO_CROPS", "")      # root of ready-made crops, if not under /kaggle/input
 os.makedirs(OUT, exist_ok=True)
 random.seed(SEED); np.random.seed(SEED)
 
@@ -95,8 +96,26 @@ def flush():
     buf, meta, n_files = [], [], n_files + 1
 
 
+def find_crops(crop_dir):
+    """crop_dir is relative. video_data.py saves crops under the repo root (crops/...) while splits.csv sits in
+    data/video/, so look next to splits.csv first, then in the parent folders (also fine after zipping both together)."""
+    here = os.path.abspath(INPUT)
+    for _ in range(4):
+        files = sorted(glob.glob(os.path.join(here, crop_dir, "*.jpg")))
+        if files:
+            return files
+        here = os.path.dirname(here)
+    # ready-made crops (Kaggle dfds-mtcnn): crop_dir is relative to /kaggle/input/<dataset>/
+    roots = glob.glob("/kaggle/input/*/") + ([VIDEO_CROPS] if VIDEO_CROPS else [])
+    for root in roots:
+        files = sorted(glob.glob(os.path.join(root, crop_dir, "*.jpg")))
+        if files:
+            return files
+    return []
+
+
 for r in splits.itertuples():
-    files = sorted(glob.glob(os.path.join(INPUT, r.crop_dir, "*.jpg")))
+    files = find_crops(r.crop_dir)
     for fp in files:
         t = re.search(r"t(\d+\.\d+)", os.path.basename(fp))
         t = float(t.group(1)) if t else -1.0
