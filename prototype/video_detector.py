@@ -216,8 +216,10 @@ def _heatmaps(det, head_key: str, frames, idx: list[int]) -> list[tuple]:
 
 def analyze_video(path: str, head_key: str | None = None, agg: str | None = None,
                   fps: float = 2.0, max_frames: int = 30, detector_name: str = "yunet",
-                  progress=None) -> VideoResult:
-    """Analyse one video file. `progress(fraction, text)` is called while working (for the app)."""
+                  progress=None, auto_fallback: bool = True) -> VideoResult:
+    """Analyse one video file. `progress(fraction, text)` is called while working (for the app).
+    auto_fallback: a video without faces is scored by the Phase 1 image model when the chosen video head was trained
+    on faces only (it is out of its depth on street scenes, landscapes or fully AI-generated footage)."""
     from trust import trust_score, verdict
     say = progress or (lambda f, t: None)
 
@@ -236,6 +238,12 @@ def analyze_video(path: str, head_key: str | None = None, agg: str | None = None
     det = _get_detector()
     head_key = head_key or default_head_key(det)
     head = det.heads[head_key]
+    switch_note = []
+    if mode == "whole-frame" and auto_fallback and _face_only_head(head_key, head) and "ours_v3" in det.heads:
+        switch_note = [f"No face was found, and the selected model ({head_key}) was trained on faces only, so its "
+                       "score would not be reliable here. Whole frames were scored with the Phase 1 image model "
+                       "(ours_v3) instead."]
+        head_key, head = "ours_v3", det.heads["ours_v3"]
 
     say(0.5, f"Scoring {len(frames)} frames...")
     p, _ = score_crops(det, head_key, [f.image for f in frames])
@@ -251,7 +259,19 @@ def analyze_video(path: str, head_key: str | None = None, agg: str | None = None
     top = _heatmaps(det, head_key, frames, order)
     say(1.0, "Done")
     return VideoResult(score, p_video, v.label, v.colour, times, [round(float(x), 4) for x in p], top,
-                       _notes(p_video, p, times, mode, n_sampled, agg), mode, n_sampled, len(frames), head_key)
+                       switch_note + _notes(p_video, p, times, mode, n_sampled, agg), mode, n_sampled, len(frames),
+                       head_key)
+
+
+FACE_DATASETS = {"ffpp", "celebdf", "dfdc", "local"}      # datasets made of face crops
+
+
+def _face_only_head(head_key: str, head) -> bool:
+    """True for a video head trained on face crops only (so it should not score faceless frames)."""
+    if not head_key.startswith("video_head_"):
+        return False
+    trained = set(head.info.get("train_datasets") or [])
+    return bool(trained) and trained <= FACE_DATASETS
 
 
 def _n_sampled(path: str, fps: float, max_frames: int) -> int:
