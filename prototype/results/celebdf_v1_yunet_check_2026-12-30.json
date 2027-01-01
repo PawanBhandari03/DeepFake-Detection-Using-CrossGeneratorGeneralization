@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-30",
+  "what": "video_head_v1 vs Phase 1 baseline on the same 40 official Celeb-DF test videos (20 real, 20 fake), YuNet face crops, 12 frames per video, as the app would run it",
+  "video_auc_40_videos": {"video_head_v1": {"mean": 0.585, "max": 0.547, "top20": 0.568},
+                          "phase1_ours_v3": {"mean": 0.524, "max": 0.498, "top20": 0.507}},
+  "verdicts_v1": {"real": {"correct": 8, "uncertain": 11, "wrong": 1}, "fake": {"flagged": 1, "uncertain": 10, "wrong": 9}},
+  "compare_to": "Kaggle run on MTCNN crops (all 1,190 Celeb-DF videos, 20 frames): video AUC 0.79 for v1",
+  "reading": "With YuNet crops the gain over the baseline mostly disappears (0.57 vs 0.51, sample of 40, about +/-0.1). Likely causes: (1) the head was trained on MTCNN-framed crops and YuNet frames the face differently (crop margin), (2) the small sample, (3) 12 vs 20 frames. Not yet separated. Do not claim 0.79 for the app until the app's own crop pipeline reproduces it."
+}

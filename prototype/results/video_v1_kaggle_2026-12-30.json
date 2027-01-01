@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-30",
+  "run": "Kaggle GPU T4, notebook run of kaggle/video_extract/video_extract.py (extract + train + eval)",
+  "model": "video_head_v1: logistic regression on frozen CLIP ViT-L/14 features, FF++ c23 MTCNN crops (train only), Platt + bands fitted on FF++ val",
+  "data": {"train": "78,240 crops (1,956 videos, clean + compression-augmented)", "val": "8,580 crops (429 videos)",
+           "test_seen": "FF++ test 415 videos", "test_unseen": "Celeb-DF v2 1,190 videos (890 real / 300 fake), never trained on"},
+  "chosen_on_val": {"C": 10.0, "aggregation": "top20", "val_video_auc": {"mean": 0.8931, "max": 0.8905, "top20": 0.8997},
+                    "platt": {"a": 0.656, "b": 0.670}, "p_ai": 0.901, "p_real": 0.5,
+                    "trust_bands": "Trust >= 50 authentic, <= 10 manipulated"},
+  "video_auc": {
+    "phase1_image_model_v3": {"celebdf_unseen": {"mean": 0.6015, "max": 0.6039, "top20": 0.6076},
+                              "ffpp_test": {"mean": 0.7257, "max": 0.7504, "top20": 0.7458}},
+    "video_head_v1": {"celebdf_unseen": {"mean": 0.7821, "max": 0.7834, "top20": 0.7874},
+                      "ffpp_test_seen": {"mean": 0.9305, "max": 0.926, "top20": 0.932}}
+  },
+  "frame_auc": {"phase1_image_model_v3": {"celebdf": 0.5849, "ffpp": 0.7125},
+                "video_head_v1": {"celebdf": 0.7335, "ffpp": 0.9044}},
+  "reading": "v1 beats the Phase 1 baseline on both sets: +0.18 video AUC on unseen Celeb-DF (0.61 -> 0.79) and +0.19 on FF++ test. Still a clear drop from seen (0.93) to unseen (0.79): cross-dataset generalisation is partial, not solved. The model weights (video_head_v1.npz) are still on Kaggle and must be copied into prototype/weights/ before the app can use v1."
+}

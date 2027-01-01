@@ -29,10 +29,19 @@ VIDEO_CROPS = os.environ.get("VIDEO_CROPS", "")      # root of ready-made crops,
 os.makedirs(OUT, exist_ok=True)
 random.seed(SEED); np.random.seed(SEED)
 
+SPLITS_URL = ("https://raw.githubusercontent.com/RAHUL0408-B/DeepFake-Detection-Using-CrossGeneratorGeneralization/"
+              "rahul-video/docs/data_cards/splits.csv")
 if not INPUT:
     hits = glob.glob("/kaggle/input/**/splits.csv", recursive=True) + glob.glob("/content/**/splits.csv", recursive=True)
     if not hits:
-        sys.exit("splits.csv not found - set VIDEO_INPUT")
+        print("splits.csv not found in the inputs. Folders under /kaggle/input:",
+              [os.path.join(r, d) for r, ds, _ in os.walk("/kaggle/input") for d in ds if r.count("/") <= 4][:20])
+        print("Downloading splits.csv from GitHub instead ...")
+        os.makedirs("/kaggle/working/splits", exist_ok=True) if os.path.exists("/kaggle") else os.makedirs("splits", exist_ok=True)
+        dst = "/kaggle/working/splits" if os.path.exists("/kaggle") else "splits"
+        import urllib.request
+        urllib.request.urlretrieve(SPLITS_URL, os.path.join(dst, "splits.csv"))
+        hits = [os.path.join(dst, "splits.csv")]
     INPUT = os.path.dirname(hits[0])
 print("input:", INPUT)
 splits = pd.read_csv(os.path.join(INPUT, "splits.csv"))
@@ -96,6 +105,20 @@ def flush():
     buf, meta, n_files = [], [], n_files + 1
 
 
+_ROOTS = {}
+
+
+def _crop_roots(crop_dir):
+    """Folders that contain the first part of crop_dir. Kaggle may mount a dataset at /kaggle/input/<name> or one
+    level deeper (/kaggle/input/datasets/<owner>/<name>), so search for it once and remember the answer."""
+    top = crop_dir.replace("\\", "/").split("/")[0]
+    if top not in _ROOTS:
+        hits = glob.glob(f"/kaggle/input/**/{top}", recursive=True)
+        _ROOTS[top] = [os.path.dirname(h) for h in hits if os.path.isdir(h)] + ([VIDEO_CROPS] if VIDEO_CROPS else [])
+        print("crop roots for", top, "->", _ROOTS[top])
+    return _ROOTS[top]
+
+
 def find_crops(crop_dir):
     """crop_dir is relative. video_data.py saves crops under the repo root (crops/...) while splits.csv sits in
     data/video/, so look next to splits.csv first, then in the parent folders (also fine after zipping both together)."""
@@ -106,8 +129,7 @@ def find_crops(crop_dir):
             return files
         here = os.path.dirname(here)
     # ready-made crops (Kaggle dfds-mtcnn): crop_dir is relative to /kaggle/input/<dataset>/
-    roots = glob.glob("/kaggle/input/*/") + ([VIDEO_CROPS] if VIDEO_CROPS else [])
-    for root in roots:
+    for root in _crop_roots(crop_dir):
         files = sorted(glob.glob(os.path.join(root, crop_dir, "*.jpg")))
         if files:
             return files
@@ -130,4 +152,37 @@ for r in splits.itertuples():
         if len(buf) >= CHUNK:
             flush()
 flush()
+if n_files == 0:
+    sys.exit("No crops were found, nothing saved. Check the 'crop roots' line above and that dfds-mtcnn is an input.")
 print("done:", n_files, "files in", OUT)
+
+# ------------------------------------------------------------------ stage 2: train + evaluate right here
+# Features are big (~180 MB) and a draft session loses them, so train on the spot and print the small results
+# as text (copy them from the log). Set VIDEO_TRAIN=0 to skip.
+if os.environ.get("VIDEO_TRAIN", "1") == "1":
+    import base64, json, shutil
+    REPO = "/kaggle/working/repo" if os.path.exists("/kaggle") else "repo"
+    BRANCH = os.environ.get("VIDEO_BRANCH", "rahul-video")
+    if not os.path.exists(REPO):
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", BRANCH,
+                        "https://github.com/RAHUL0408-B/DeepFake-Detection-Using-CrossGeneratorGeneralization.git", REPO],
+                       check=True)
+    py = [sys.executable, os.path.join(REPO, "prototype", "train_video.py"), "--features", OUT,
+          "--train-datasets", "ffpp", "--holdout", "celebdf",
+          "--description", "FF++ c23 (MTCNN crops), CLIP ViT-L/14 features; Celeb-DF unseen"]
+    subprocess.run(py, check=True)
+    subprocess.run([sys.executable, os.path.join(REPO, "prototype", "eval_video.py"), "--features", OUT], check=True)
+    small = "/kaggle/working/small_results" if os.path.exists("/kaggle") else "small_results"
+    os.makedirs(small, exist_ok=True)
+    for sub, pats in (("weights", ("video_head_v*",)), ("results", ("video_train_v*", "video_results.json"))):
+        for pat in pats:
+            for f in glob.glob(os.path.join(REPO, "prototype", sub, pat)):
+                shutil.copy(f, small)
+    print("\n=== RESULTS (copy everything between the markers) ===")
+    for f in sorted(glob.glob(os.path.join(small, "*"))):
+        raw = open(f, "rb").read()
+        print(f"##### FILE {os.path.basename(f)} ({len(raw)} bytes) base64 #####")
+        print(base64.b64encode(raw).decode())
+    print("##### END #####")
+    shutil.make_archive(small, "zip", small)
+

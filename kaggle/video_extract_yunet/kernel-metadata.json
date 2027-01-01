@@ -1,0 +1,13 @@
+{
+  "id": "rahulbramhankar04/deepfake-video-extract-yunet",
+  "title": "deepfake-video-extract-yunet",
+  "code_file": "video_extract_yunet.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["omkarpphadtare/dfds-mtcnn", "xdxd003/ff-c23", "rahulbramhankar04/video-splits"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

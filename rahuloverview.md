@@ -50,6 +50,9 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 
 | Date | What I did |
 |---|---|
+| 2026-12-31 | Found why the app scores lower than the lab number: training crops (MTCNN) are tight, app crops (YuNet, margin 0.30) were 1.6x wider. Set the margin to 0.05 (measured on the dataset crops). Re-scored 120 Celeb-DF test videos through the app: AUC 0.62 -> 0.66 (lab number on dataset crops: 0.79). Margin helps but is not the whole gap. Filled the Phase 2 table in `PROJECT_ROADMAP.md` (provisional). Ticked finished items in `docs/Video_Plan_Rahul.md` | 
+| 2026-12-30 | Kaggle GPU run finished (118,920 feature rows). Trained `video_head_v1` on FF++ train and evaluated: video AUC 0.93 on FF++ test (seen), **0.79 on unseen Celeb-DF** against 0.61 for the Phase 1 image model on the same data. Chosen on val: top-20% aggregation, C=10. Numbers in `prototype/results/video_v1_kaggle_2026-12-30.json`. Still to do: copy `video_head_v1.npz` from the Kaggle log into the repo | 
+| 2026-12-29 | Downloaded by hand by Rahul: Celeb-DF-v2 (9.5 GB, 590+300 real, 5,639 fake, official test list). Checked it is complete. Baseline: Phase 1 image model on 20 real + 20 fake from the official test list gives video AUC about 0.52 (chance); real 10/20 correct, fake 3/20 caught. File: `prototype/results/celebdf_baseline_2026-12-29.json` | 
 | 2026-12-29 | Merged Bhoomi's 4 newer commits (dataset verification, `splits.csv`, FF++/Celeb-DF data cards, `Dataset_Selection.md`) with a normal merge commit. `video_extract.py` now reads her ready-made crops from `/kaggle/input/dfds-mtcnn`. Headless live test of the Video page: no errors. Chrome extension was not connected, so no browser test | 
 | 2026-12-29 | Merged Bhoomi's `bhoomi` branch (from the team repo `PawanBhandari03/...`) into `rahul-video` with a normal merge commit. Made `video_extract.py` find the crops that `video_data.py` writes. Tested `video_data.py` end to end on 4 real clips. Wrote this overview |
 | 2026-12-28 | Checked 4 real clips (3 real phone clips, 1 Gemini-generated); wrote `check_videos.py`; recorded results |
@@ -58,18 +61,20 @@ Meaning: the image model alone cannot separate modern AI video from real video. 
 | 2026-12-24 | Plan for 10 Jan with the Rahul and Bhoomi split; plan PDFs |
 
 ## Blockers and what I need
-
-- **FaceForensics++ and Celeb-DF access forms are still not submitted** (Bhoomi has drafted the text).
-- **A Celeb-DF-v2 zip is on Google Drive** (link given 29 Dec). Not downloaded yet: it is a large file from a link whose owner is not shown, so it must be downloaded by hand (and checked) first. Then run `python prototype/video_data.py celebdf --root <folder> --rule celebdf --test-only`. Celeb-DF is test only, never training.
-- **No fake training set yet.** Without FF++ (or a Kaggle substitute) there is nothing to train video v1 on. Bhoomi is checking Kaggle datasets with `kaggle/inspect_video_datasets.py`.
-- **No real face videos yet** (Rahul to provide); all clips so far have no faces.
-- **Colab run to train v1 and v2** has not happened.
+- **Kaggle job 2 has to be run by me** (login needed): `kaggle/video_extract_yunet/`, with Save & Run All so the output survives.
+- **Real face clips and AI-generated clips** (20+ each, several tools) for my own test and for the AI-video model. Face clips so far: only Celeb-DF test videos.
+- **GitHub commit email** `rahulbramhankar04@gmail.com` must be added under Settings, Emails.
+- Open question: with the app's crops v1 scores about 0.66, the dataset crops give 0.79. Job 2 is meant to remove that gap.
 
 ## Next steps
-(Bhoomi's `docs/Dataset_Selection.md` already picked the data: FF++ c23 + Celeb-DF crops from Kaggle `omkarpphadtare/dfds-mtcnn`; her split file is `docs/data_cards/splits.csv`.)
-1. On Kaggle: add input `omkarpphadtare/dfds-mtcnn`, plus a small dataset holding `docs/data_cards/splits.csv`; run `kaggle/video_extract/video_extract.py` (needs my Kaggle username in `kernel-metadata.json`).
-2. Download the feature files into `data/features/video/`, then `train_video.py` on `ffpp train` (thresholds on `ffpp val`) and `eval_video.py` on `ffpp test` (seen) and `celebdf test` (unseen).
-3. Train v2 with AI-generated clips added; compare v1, v2 and the Phase 1 baseline.
-4. Caveat: those crops are MTCNN 20 frames, the app uses YuNet 2 fps; check the score shift at demo time.
-5. Add a note in the app when a verdict rests on a few frames only.
-6. Freeze the model on 6 Jan; demo on 10 Jan.
+(Data was picked by Bhoomi: FF++ c23 + Celeb-DF crops from Kaggle `omkarpphadtare/dfds-mtcnn`; her split file is `docs/data_cards/splits.csv`.)
+
+Done: Kaggle feature run, `video_head_v1` trained and in the repo (Celeb-DF unseen AUC 0.79 on the dataset's MTCNN crops, 0.66 through the app), app crop margin matched to the training crops (0.05), roadmap results table filled (provisional), few-frames caution note in the Video tab.
+
+To do, in order:
+1. Run Kaggle job 2 (`kaggle/video_extract_yunet/`, steps in `docs/Video_Colab_Runbook.md`): trains `video_head_v2` on YuNet crops of the same 2,800 FF++ videos and splits as v1.
+2. Restore the results with `prototype/restore_results.py`, re-score the 120 Celeb-DF test videos through the app with v2 and compare with v1 (0.66).
+3. Check the verdict bands (Trust cut-offs) on validation data, then on Celeb-DF.
+4. Collect 20+ real face clips and 20+ AI-generated clips from several tools, then train the AI-video model (next free version, v3).
+5. Freeze the model on 6 Jan, then update the roadmap table with the frozen numbers.
+6. Final merge into `main` with a normal merge commit (not squash); check commit emails.

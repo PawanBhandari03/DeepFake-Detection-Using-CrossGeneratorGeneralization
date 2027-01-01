@@ -42,20 +42,20 @@ Bhoomi builds the UI against a **dummy `analyze_video`** (returns fake numbers) 
 ### Dec 24–26 · Setup
 - [x] Face detector = **OpenCV YuNet** (0.3 MB ONNX, no PyTorch pin). `opencv-python-headless` added to `prototype/requirements.txt`. Do NOT use facenet-pytorch (pins an old PyTorch) or mediapipe (large).
 - [x] Write `video_frames.py`: `extract_faces(path, fps=2, max_frames=30) -> list[(time, face_PIL)]`. Open with OpenCV, sample frames, detect largest face, crop with margin, skip frames with no face.
-- [ ] Test on 2–3 videos; fix videos with no face / many faces.
+- [x] Test on 2–3 videos; fix videos with no face / many faces. (done 30 Dec: 120 Celeb-DF videos with faces; many-faces still untested)
 
 **Done when:** `python video_frames.py clip.mp4` gives a folder of face crops; the Video tab shows dummy results.
 
 ### Dec 27–30 · Baseline + data
-- [ ] `video_detector.py` v0: face crops → **one 224×224 crop per frame** through `ClipEncoder.encode` + the v3 head (do NOT call `Detector.analyze()`: it cuts 10 patches per image, about 300 CLIP runs per video) → per-frame p_fake → mean → video score. **No retraining.** If no face is found, fall back to whole-frame crops and say so in the notes (covers fully AI-generated video, which FF++/Celeb-DF do not). This is baseline row 1.
-- [ ] Run it on the fallback clips; note what happens.
+- [x] `video_detector.py` v0: face crops → **one 224×224 crop per frame** through `ClipEncoder.encode` + the v3 head (do NOT call `Detector.analyze()`: it cuts 10 patches per image, about 300 CLIP runs per video) → per-frame p_fake → mean → video score. **No retraining.** If no face is found, fall back to whole-frame crops and say so in the notes (covers fully AI-generated video, which FF++/Celeb-DF do not). This is baseline row 1. (done)
+- [x] Run it on the fallback clips; note what happens. (done: 4 clips + 120 Celeb-DF test videos)
 
 **Done when:** baseline works end to end in the app; `splits.csv` exists.
 
 ### Dec 31 – Jan 3 · Training
-- [ ] `kaggle/video_extract/`: copy the pattern from `kaggle/extract/extract.py`. Extract CLIP features for all crops and save as `.npz` (features, label, video_id).
-- [ ] `train_video.py`: logistic-regression head on FF++ train, pick settings on val. Add **video-compression augmentation** (re-encode H.264 at random CRF) if time allows. Save `weights/video_head.npz` + `.json`.
-- [ ] Frame-level AUC on FF++ val.
+- [x] `kaggle/video_extract/`: copy the pattern from `kaggle/extract/extract.py`. Extract CLIP features for all crops and save as `.npz` (features, label, video_id). (done 30 Dec, Kaggle GPU run)
+- [x] `train_video.py`: logistic-regression head on FF++ train, pick settings on val. Add **video-compression augmentation** (re-encode H.264 at random CRF) if time allows. Save `weights/video_head.npz` + `.json`. (done: v1, with compression augmentation)
+- [x] Frame-level AUC on FF++ val. (done: frame AUC 0.90 on FF++ test; val video AUC 0.90)
 
 **Done when:** `video_head.npz` exists and gives frame AUC above the baseline on val; timeline and gallery render with dummy data.
 
@@ -68,6 +68,7 @@ Bhoomi builds the UI against a **dummy `analyze_video`** (returns fake numbers) 
 
 ### Jan 7–9 · Polish
 - [ ] Fix the bugs Bhoomi lists. Handle: no face found (clear message), very long video (cap frames), big file (size limit).
+  - Done 1 Jan: unreadable file gives a clear message; no face + face-only head switches to the Phase 1 model with a note; 30-frame cap and 200 MB limit already in place. Still open: real footage over-flagged through the app (Bhoomi's log) - needs job 2 (YuNet-crop training) and the calibration re-fit.
 - [ ] Fill the Phase 2 table in `PROJECT_ROADMAP.md` (section 9).
 
 ### Jan 10 · Deadline

@@ -1,0 +1,96 @@
+{
+ "Phase 1 image model v3 (no video training)": {
+  "stem": "ours_v3",
+  "trained_on": [],
+  "sets": {
+   "celebdf": {
+    "frame_auc": 0.5849,
+    "n_frames": 23800,
+    "n_videos": 1190,
+    "video": {
+     "mean": {
+      "auc": 0.6015,
+      "acc@0.5": 0.584
+     },
+     "max": {
+      "auc": 0.6039,
+      "acc@0.5": 0.3739
+     },
+     "top20": {
+      "auc": 0.6076,
+      "acc@0.5": 0.4378
+     }
+    },
+    "seen_in_training": false
+   },
+   "ffpp": {
+    "frame_auc": 0.7125,
+    "n_frames": 56000,
+    "n_videos": 2800,
+    "video": {
+     "mean": {
+      "auc": 0.7257,
+      "acc@0.5": 0.6818
+     },
+     "max": {
+      "auc": 0.7504,
+      "acc@0.5": 0.6646
+     },
+     "top20": {
+      "auc": 0.7458,
+      "acc@0.5": 0.6725
+     }
+    },
+    "seen_in_training": false
+   }
+  }
+ },
+ "Video model v1 - FF++ c23 (MTCNN crops), CLIP ViT-L/14 features; Celeb-DF unseen": {
+  "stem": "video_head_v1",
+  "trained_on": [
+   "ffpp"
+  ],
+  "sets": {
+   "celebdf": {
+    "frame_auc": 0.7335,
+    "n_frames": 23800,
+    "n_videos": 1190,
+    "video": {
+     "mean": {
+      "auc": 0.7821,
+      "acc@0.5": 0.5403
+     },
+     "max": {
+      "auc": 0.7834,
+      "acc@0.5": 0.3294
+     },
+     "top20": {
+      "auc": 0.7874,
+      "acc@0.5": 0.3739
+     }
+    },
+    "seen_in_training": false
+   },
+   "ffpp": {
+    "frame_auc": 0.9044,
+    "n_frames": 8300,
+    "n_videos": 415,
+    "video": {
+     "mean": {
+      "auc": 0.9305,
+      "acc@0.5": 0.8578
+     },
+     "max": {
+      "auc": 0.926,
+      "acc@0.5": 0.7253
+     },
+     "top20": {
+      "auc": 0.932,
+      "acc@0.5": 0.759
+     }
+    },
+    "seen_in_training": true
+   }
+  }
+ }
+}

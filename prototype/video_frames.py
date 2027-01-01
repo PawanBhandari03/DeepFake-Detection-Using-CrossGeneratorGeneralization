@@ -27,7 +27,9 @@ from PIL import Image
 YUNET_PATH = Path(__file__).parent / "weights" / "face_detection_yunet_2023mar.onnx"
 CROP_SIZE = 224          # CLIP input size
 HI_SIZE = 448            # larger copy of each crop, used only for heatmaps
-MARGIN = 0.30            # extra context around the face box (fraction of box size)
+MARGIN = 0.05            # extra context around the face box (fraction of box size). The training crops (Kaggle
+                         # dfds-mtcnn, MTCNN) are tight: YuNet finds the face box covering 86-92% of their width,
+                         # i.e. margin 0.04-0.08. The app must frame faces the same way (it was 0.30 = 1.6x too wide).
 MIN_FACE = 48            # ignore faces smaller than this many pixels (width)
 DET_MAX_SIDE = 640       # frames are shrunk to this before detection (speed)
 
@@ -117,7 +119,7 @@ def _sample_indices(info: dict, fps: float, max_frames: int) -> tuple[list[int],
 def video_info(path: str) -> dict:
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
-        raise ValueError(f"Cannot open video: {path}")
+        raise ValueError("This file could not be read as a video (it may be empty, damaged or in an unsupported format).")
     info = {
         "fps": cap.get(cv2.CAP_PROP_FPS) or 0.0,
         "frames": int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0),

@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-29",
+  "model": "Phase 1 image model ours_v3 (no video training)",
+  "data": "Celeb-DF v2 official test list (List_of_testing_videos.txt), seeded sample of 20 real + 20 fake, 12 frames per video, YuNet face crops",
+  "video_auc": {"mean": 0.524, "median": 0.525, "max": 0.498, "top20": 0.507},
+  "verdicts_real": {"correct": 10, "uncertain": 5, "wrong": 5},
+  "verdicts_fake": {"correct": 3, "uncertain": 9, "wrong": 8},
+  "reading": "Close to chance (0.5). The Phase 1 image model does not transfer to Celeb-DF faces. This is the baseline a video head trained on FF++ has to beat. Small sample (40 videos): treat AUC as +/- 0.1."
+}
